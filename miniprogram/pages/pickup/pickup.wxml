@@ -1,0 +1,43 @@
+<view class="container">
+  <view class="form">
+    <!-- 联系人姓名 -->
+    <view class="form-item">
+      <text class="label">联系人姓名</text>
+      <input placeholder="请输入联系人姓名" bindinput="onNameInput" value="{{name}}" />
+    </view>
+
+    <!-- 联系电话 -->
+    <view class="form-item">
+      <text class="label">联系电话</text>
+      <input type="number" placeholder="请输入手机号" bindinput="onPhoneInput" value="{{phone}}" maxlength="11" />
+    </view>
+
+    <!-- 取件地址 -->
+    <view class="form-item">
+      <text class="label">取件地址</text>
+      <input placeholder="请输入详细取件地址" bindinput="onAddressInput" value="{{address}}" />
+    </view>
+
+    <!-- 预约时间 -->
+    <view class="form-item">
+      <text class="label">预约上门时间</text>
+      <picker mode="date" value="{{pickupTime}}" bindchange="onDateChange">
+        <view class="picker-value">{{pickupTime || '请选择预约时间'}}</view>
+      </picker>
+    </view>
+
+    <!-- 衣物描述 -->
+    <view class="form-item">
+      <text class="label">衣物描述（可选）</text>
+      <textarea placeholder="例如：外套5件、裤子3条..." bindinput="onClothesInput" value="{{clothesDesc}}" />
+    </view>
+
+    <!-- 备注 -->
+    <view class="form-item">
+      <text class="label">备注（可选）</text>
+      <textarea placeholder="其他特殊要求..." bindinput="onRemarksInput" value="{{remarks}}" />
+    </view>
+  </view>
+
+  <button class="submit-btn" bindtap="submitPickup">提交预约</button>
+</view>

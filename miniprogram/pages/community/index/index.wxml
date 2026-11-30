@@ -1,0 +1,65 @@
+<view class="container">
+
+<!-- 固定高度 + 铺满宽度的顶部导航栏 -->
+<view class="fixed-tabs">
+  <view class="tab {{currentTab === 0 ? 'active' : ''}}" bindtap="switchTab" data-index="0">社区投递</view>
+  <view class="tab {{currentTab === 1 ? 'active' : ''}}" bindtap="switchTab" data-index="1">社区交流</view>
+</view>
+
+<!-- Tab 内容区域 -->
+<view class="tab-content">
+
+  <!-- Tab 0: 社区投递（地图 + 上传按钮） -->
+  <block wx:if="{{currentTab === 0}}">
+    <view class="map-section">
+    <view class="map-card" bindtap="goCommunity">
+      <text class="icon">📍</text>
+      <text class="title">进入地图投递</text>
+      <text class="desc">查找附近投递点，扫码投递衣物</text>
+    </view>
+    </view>
+
+    <!-- 上传新投递点按钮 - 位于下方约80%处 -->
+    <view class="float-upload" wx:if="{{currentTab === 0}}">
+      <button class="upload-btn" bindtap="goToDiscover">
+        📍 我要上传新投递点
+      </button>
+    </view>
+
+    <view class="tip">
+      您发现的投递点经平台审核通过后，将显示在地图中
+    </view>
+  </block>
+
+  <!-- Tab 1: 社区交流 -->
+  <block wx:if="{{currentTab === 1}}">
+    <view class="forum-section">
+      <button class="post-btn" bindtap="goToPost">✍️ 发布新帖子</button>
+
+      <scroll-view scroll-y class="post-list">
+        <block wx:for="{{forumPosts}}" wx:key="_id">
+          <view class="post-card">
+            <view class="post-header">
+              <image src="{{item.avatarUrl || 'https://picsum.photos/id/64/200/200'}}" class="avatar"/>
+              <view class="user-info">
+                <text class="nickname">{{item.nickName || '匿名用户'}}</text>
+                <text class="time">{{item.createTime}}</text>
+              </view>
+            </view>
+            <view class="content">{{item.content}}</view>
+            <view class="actions">
+              <text>❤️ {{item.likeCount || 0}}</text>
+              <text>💬 {{item.commentCount || 0}}</text>
+            </view>
+          </view>
+        </block>
+
+        <view wx:if="{{forumPosts.length === 0}}" class="empty">
+          还没有帖子，快来发布第一条吧～
+        </view>
+      </scroll-view>
+    </view>
+  </block>
+
+</view>
+</view>

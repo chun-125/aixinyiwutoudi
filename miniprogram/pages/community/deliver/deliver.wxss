@@ -1,0 +1,48 @@
+.container { padding: 30rpx; background: #f8f8f8; min-height: 100vh; }
+.point-info { margin-bottom: 40rpx; font-size: 32rpx; }
+.label { color: #666; }
+.value { font-weight: bold; color: #333; }
+
+.scan-box { 
+  background: white; 
+  padding: 60rpx 40rpx; 
+  text-align: center; 
+  border-radius: 20rpx; 
+  margin-bottom: 40rpx; 
+}
+.scan-icon { font-size: 120rpx; margin-bottom: 20rpx; }
+.scan-text { font-size: 40rpx; font-weight: bold; margin-bottom: 10rpx; }
+.scan-subtext { font-size: 28rpx; color: #888; }
+
+.input-group input { 
+  background: white; 
+  padding: 30rpx; 
+  border-radius: 20rpx; 
+  font-size: 32rpx; 
+}
+
+.category-title { font-size: 32rpx; margin: 40rpx 0 20rpx; color: #666; }
+.category-item { 
+  display: block; 
+  padding: 20rpx; 
+  background: white; 
+  margin-bottom: 10rpx; 
+  border-radius: 15rpx; 
+}
+
+.submit-btn { 
+  background: #07C160; 
+  color: white; 
+  height: 100rpx; 
+  line-height: 100rpx; 
+  font-size: 40rpx; 
+  margin-top: 60rpx; 
+  border-radius: 50rpx; 
+}
+
+.tips { 
+  text-align: center; 
+  margin-top: 40rpx; 
+  color: #07C160; 
+  font-size: 28rpx; 
+}

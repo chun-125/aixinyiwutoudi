@@ -1,0 +1,36 @@
+<view class="container">
+  <view class="point-info">
+    <text class="label">投递点：</text>
+    <text class="value">{{point.name}}</text>
+  </view>
+
+  <!-- 扫码区域 -->
+  <view class="scan-box" bindtap="scanCode">
+    <view class="scan-icon">📷</view>
+    <view class="scan-text">点击扫码投递</view>
+    <view class="scan-subtext">或手动输入投递码</view>
+  </view>
+
+  <!-- 手动输入 -->
+  <view class="input-group">
+    <input placeholder="手动输入投递码（可选）" bindinput="onCodeInput" value="{{deliverCode}}" />
+  </view>
+
+  <!-- 衣物分类（简单版） -->
+  <view class="category-title">衣物类型（可选）</view>
+  <view class="category-list">
+    <checkbox-group bindchange="onCategoryChange">
+      <label class="category-item" wx:for="{{categories}}" wx:key="id">
+        <checkbox value="{{item.value}}" checked="{{item.checked}}" /> {{item.name}}
+      </label>
+    </checkbox-group>
+  </view>
+
+  <button class="submit-btn" bindtap="submitDeliver" disabled="{{!canSubmit}}">
+    确认投递
+  </button>
+
+  <view class="tips">
+    投递后可获得公益积分，感谢您的爱心！
+  </view>
+</view>

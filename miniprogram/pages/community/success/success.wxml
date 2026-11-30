@@ -1,0 +1,36 @@
+<view class="container">
+  <!-- 成功动画区域 -->
+  <view class="success-area">
+    <view class="success-icon">🎉</view>
+    <view class="title">投递成功！</view>
+    <view class="subtitle">感谢您为公益贡献的一份力量 ❤️</view>
+  </view>
+
+  <!-- 投递信息卡片 -->
+  <view class="info-card">
+    <view class="info-item">
+      <text class="label">投递点</text>
+      <text class="value">{{pointName}}</text>
+    </view>
+    <view class="info-item">
+      <text class="label">投递时间</text>
+      <text class="value">{{deliverTime}}</text>
+    </view>
+    <view class="info-item">
+      <text class="label">获得积分</text>
+      <text class="value highlight">+{{points}} 分</text>
+    </view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="btn-group">
+    <button class="share-btn" bindtap="onShare" >
+      🌟 分享给朋友，一起传递爱心
+    </button>
+    <button class="home-btn" bindtap="goHome">
+      返回首页
+    </button>
+  </view>
+
+  <view class="footer">每一次投递，都是对世界的温暖传递</view>
+</view>

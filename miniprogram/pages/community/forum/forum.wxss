@@ -1,0 +1,62 @@
+.container { padding: 20rpx; background: #f8f8f8; min-height: 100vh; }
+
+.post-btn {
+  background: #07C160;
+  color: white;
+  height: 100rpx;
+  line-height: 100rpx;
+  font-size: 38rpx;
+  border-radius: 50rpx;
+  margin-bottom: 30rpx;
+}
+
+.post-card {
+  background: white;
+  padding: 30rpx;
+  border-radius: 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.post-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  margin-right: 20rpx;
+}
+
+.user-info { flex: 1; }
+.nickname { font-size: 32rpx; font-weight: bold; }
+.time { font-size: 26rpx; color: #999; }
+
+.content {
+  font-size: 32rpx;
+  line-height: 1.6;
+  color: #333;
+  margin-bottom: 20rpx;
+}
+
+.actions {
+  display: flex;
+  gap: 40rpx;
+  font-size: 30rpx;
+  color: #666;
+}
+
+.action-item {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.empty {
+  text-align: center;
+  padding: 100rpx 40rpx;
+  color: #999;
+  font-size: 32rpx;
+}

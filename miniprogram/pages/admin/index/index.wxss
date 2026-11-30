@@ -1,0 +1,73 @@
+.container { padding: 20rpx; background: #f8f8f8; min-height: 100vh; }
+
+.tabs {
+  display: flex;
+  background: white;
+  border-radius: 20rpx;
+  margin-bottom: 20rpx;
+  overflow: hidden;
+}
+
+.tab {
+  flex: 1;
+  padding: 25rpx 0;
+  text-align: center;
+  font-size: 32rpx;
+  color: #666;
+}
+
+.tab.active {
+  background: #07C160;
+  color: white;
+  font-weight: bold;
+}
+
+.section-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  margin: 20rpx 10rpx 15rpx;
+}
+
+.list-item {
+  background: white;
+  padding: 30rpx;
+  border-radius: 20rpx;
+  margin-bottom: 20rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.info { flex: 1; }
+.name { font-size: 36rpx; font-weight: bold; }
+.phone, .address, .time { font-size: 28rpx; color: #666; margin-top: 8rpx; }
+
+.action button {
+  margin-left: 20rpx;
+  padding: 10rpx 30rpx;
+  font-size: 28rpx;
+}
+
+.pass-btn { background: #07C160; color: white; }
+.reject-btn { background: #FF9800; color: white; }
+
+/* 操作按钮样式 */
+.complete-btn {
+  background: #07C160;
+  color: white;
+  font-size: 26rpx;
+  padding: 12rpx 30rpx;
+  border-radius: 40rpx;
+  margin-top: 15rpx;
+}
+
+/* 状态样式优化 */
+.status.pending {
+  color: #FF9800;
+  font-weight: bold;
+}
+
+.status.done {
+  color: #07C160;
+  font-weight: bold;
+}

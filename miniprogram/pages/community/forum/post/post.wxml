@@ -1,0 +1,9 @@
+<view class="container">
+  <textarea class="content-input" placeholder="分享你的公益故事、求助信息或经验..." bindinput="onContentInput" value="{{content}}" maxlength="500" />
+
+  <view class="tip">💡 温馨提示：文明发言，共同维护和谐社区</view>
+
+  <button class="publish-btn" bindtap="publishPost" disabled="{{!canPublish}}">
+    发布帖子
+  </button>
+</view>

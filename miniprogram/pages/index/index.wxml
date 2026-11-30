@@ -1,0 +1,34 @@
+<view class="container">
+
+<!-- 顶部标题区 -->
+<view class="header">
+  <text class="title">爱心衣物投递</text>
+  <text class="slogan">每一件衣服，都能温暖他人</text>
+</view>
+
+<!-- 功能卡片区 -->
+<view class="cards">
+  <!-- 社区投递 -->
+  <view class="card" bindtap="goCommunity">
+    <view class="icon">📍</view>
+    <view class="card-title">社区投递</view>
+    <view class="card-desc">就近投放，无需等待上门</view>
+    <button class="action-btn">立即投递</button>
+  </view>
+
+  <!-- 上门回收 -->
+  <view class="card" bindtap="goPickup">
+    <view class="icon">🚪</view>
+    <view class="card-title">上门回收</view>
+    <view class="card-desc">专业回收，足不出户</view>
+    <button class="action-btn">预约上门</button>
+  </view>
+</view>
+
+<!-- 底部温馨提示 -->
+<view class="footer-tip">
+  感谢您参与公益事业
+  您的每一次投递，都是对世界的温暖传递 ❤️
+</view>
+
+</view>

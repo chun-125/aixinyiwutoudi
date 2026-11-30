@@ -1,0 +1,58 @@
+<view class="container">
+  <view class="tabs">
+    <view class="tab {{currentTab === 0 ? 'active' : ''}}" bindtap="switchTab" data-index="0">上门取件预约</view>
+    <view class="tab {{currentTab === 1 ? 'active' : ''}}" bindtap="switchTab" data-index="1">待审核投递点</view>
+  </view>
+
+  <!-- 上门取件预约 Tab -->
+<block wx:if="{{currentTab === 0}}">
+  <view class="section">
+    <view class="section-title">上门取件预约列表</view>
+    <scroll-view scroll-y class="list">
+      <block wx:for="{{pickupList}}" wx:key="_id">
+        <view class="list-item">
+          <view class="info">
+            <text class="name">{{item.name || '匿名用户'}}</text>
+            <text class="phone">{{item.phone}}</text>
+            <text class="address">{{item.address}}</text>
+            <text class="time">预约时间：{{item.pickupTime}}</text>
+          </view>
+          
+          <view class="status {{item.status === '待取件' ? 'pending' : 'done'}}">
+            {{item.status || '待取件'}}
+          </view>
+
+          <!-- 新增：操作按钮 -->
+          <view class="action" wx:if="{{item.status === '待取件' || !item.status}}">
+            <button class="complete-btn" bindtap="markPickupComplete" data-id="{{item._id}}">
+              ✅ 已完成取件
+            </button>
+          </view>
+        </view>
+      </block>
+    </scroll-view>
+  </view>
+</block>
+
+  <!-- 待审核投递点 Tab -->
+  <block wx:if="{{currentTab === 1}}">
+    <view class="section">
+      <view class="section-title">用户上传的投递点（待审核）</view>
+      <scroll-view scroll-y class="list">
+        <block wx:for="{{pointApplyList}}" wx:key="_id">
+          <view class="list-item">
+            <view class="info">
+              <text class="name">{{item.name}}</text>
+              <text class="address">{{item.address}}</text>
+              <text class="time">提交时间：{{item.createTime}}</text>
+            </view>
+            <view class="action">
+              <button class="pass-btn" bindtap="approvePoint" data-id="{{item._id}}">通过</button>
+              <button class="reject-btn" bindtap="rejectPoint" data-id="{{item._id}}">驳回</button>
+            </view>
+          </view>
+        </block>
+      </scroll-view>
+    </view>
+  </block>
+</view>

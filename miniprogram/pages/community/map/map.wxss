@@ -1,0 +1,28 @@
+.container { background: #f8f8f8; }
+.search-bar { 
+  padding: 20rpx; 
+  display: flex; 
+  background: white; 
+  box-shadow: 0 2rpx 10rpx rgba(0,0,0,0.1);
+}
+.search-bar input { flex: 1; margin-right: 20rpx; }
+
+.point-list { 
+  background: white; 
+  margin-top: 20rpx; 
+  border-radius: 20rpx 20rpx 0 0; 
+  padding: 20rpx;
+}
+.list-header { font-size: 32rpx; font-weight: bold; margin-bottom: 20rpx; }
+.scroll-list { max-height: 400rpx; }
+.point-card { 
+  padding: 20rpx; 
+  border-bottom: 1rpx solid #eee; 
+  margin-bottom: 20rpx;
+}
+.point-name { font-size: 36rpx; font-weight: bold; }
+.point-info { display: flex; justify-content: space-between; margin: 10rpx 0; }
+.distance { color: #666; }
+.status-green { color: #07C160; }
+.status-red { color: #FF3B30; }
+.point-address { font-size: 28rpx; color: #888; }

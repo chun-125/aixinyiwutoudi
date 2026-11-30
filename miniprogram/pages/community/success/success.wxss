@@ -1,0 +1,105 @@
+.container {
+  padding: 40rpx 30rpx;
+  background: linear-gradient(to bottom, #f0f9f0, #ffffff);
+  min-height: 100vh;
+  text-align: center;
+}
+
+/* 成功动画区域 */
+.success-area {
+  margin: 80rpx 0 60rpx;
+}
+
+.success-icon {
+  font-size: 140rpx;
+  animation: scaleIn 0.6s ease-out;
+  margin-bottom: 20rpx;
+}
+
+.title {
+  font-size: 56rpx;
+  font-weight: bold;
+  color: #07C160;
+  margin-bottom: 16rpx;
+  animation: fadeIn 0.8s ease-out;
+}
+
+.subtitle {
+  font-size: 32rpx;
+  color: #555;
+  animation: fadeIn 1s ease-out;
+}
+
+/* 信息卡片 */
+.info-card {
+  background: white;
+  border-radius: 24rpx;
+  padding: 50rpx 40rpx;
+  margin: 0 20rpx 60rpx;
+  box-shadow: 0 10rpx 40rpx rgba(7,193,96,0.12);
+}
+
+.info-item {
+  display: flex;
+  justify-content: space-between;
+  margin: 28rpx 0;
+  font-size: 34rpx;
+  align-items: center;
+}
+
+.label {
+  color: #666;
+}
+
+.value {
+  font-weight: bold;
+  color: #333;
+}
+
+.highlight {
+  color: #07C160;
+  font-size: 42rpx;
+}
+
+/* 按钮区域 */
+.btn-group {
+  margin: 0 30rpx;
+}
+
+.share-btn {
+  background: linear-gradient(to right, #FF9800, #FF5722);
+  color: white;
+  height: 110rpx;
+  line-height: 110rpx;
+  font-size: 36rpx;
+  border-radius: 55rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 10rpx 25rpx rgba(255,152,0,0.4);
+}
+
+.home-btn {
+  background: #07C160;
+  color: white;
+  height: 100rpx;
+  line-height: 100rpx;
+  font-size: 38rpx;
+  border-radius: 50rpx;
+}
+
+.footer {
+  margin-top: 100rpx;
+  color: #07C160;
+  font-size: 30rpx;
+  opacity: 0.9;
+}
+
+/* 动画效果 */
+@keyframes scaleIn {
+  from { transform: scale(0.3); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20rpx); }
+  to { opacity: 1; transform: translateY(0); }
+}

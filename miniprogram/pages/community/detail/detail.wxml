@@ -1,0 +1,30 @@
+<view class="container">
+  <!-- 点位照片（先用占位，后续可上传） -->
+  <view class="image-box">
+    <image src="https://picsum.photos/800/400" mode="aspectFill" class="point-image"/>
+  </view>
+
+  <!-- 基本信息 -->
+  <view class="info-card">
+    <view class="name">{{point.name}}</view>
+    <view class="status {{point.status === '满箱' ? 'red' : 'green'}}">
+      {{point.status}}
+    </view>
+    <view class="address">{{point.address}}</view>
+    <view class="open-time">开放时间：{{point.openTime}}</view>
+    <view class="distance">距离您 {{point.distance}} km</view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="action-buttons">
+    <button class="btn nav-btn" bindtap="navigateToPoint">🧭 一键导航</button>
+    <button class="btn deliver-btn" bindtap="goDeliver">📦 我要投递</button>
+  </view>
+
+  <!-- 点位说明 -->
+  <view class="tips">
+    <view>💡 投递须知</view>
+    <view>· 请确保衣物干净整洁</view>
+    <view>· 不可投递：湿衣物、破损严重衣物</view>
+  </view>
+</view>

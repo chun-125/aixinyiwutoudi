@@ -1,0 +1,26 @@
+<view class="container">
+  <view class="header">
+    <text>全部投递记录</text>
+    <text class="total">共 {{total}} 条</text>
+  </view>
+
+  <scroll-view scroll-y class="record-list">
+    <block wx:for="{{records}}" wx:key="_id">
+      <view class="record-card">
+        <view class="record-main">
+          <view class="point-name">{{item.pointName}}</view>
+          <view class="address">{{item.address}}</view>
+          <view class="time">{{item.deliverTime}}</view>
+        </view>
+        <view class="record-side">
+          <view class="points">+{{item.points}} 分</view>
+          <view class="status">{{item.status}}</view>
+        </view>
+      </view>
+    </block>
+
+    <view wx:if="{{records.length === 0}}" class="empty">
+      还没有投递记录哦～
+    </view>
+  </scroll-view>
+</view>

@@ -1,0 +1,207 @@
+.container { 
+  padding: 0; 
+  background: #f8f8f8; 
+  min-height: 100vh; 
+}
+
+.tabs {
+  display: flex;
+  background: white;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  box-shadow: 0 2rpx 10rpx rgba(0,0,0,0.05);
+}
+
+.tab {
+  flex: 1;
+  text-align: center;
+  padding: 30rpx 0;
+  font-size: 30rpx;
+  color: #666;
+}
+
+.fixed-tabs {
+  display: flex;
+  background: white;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: 100rpx;                    /* 固定高度 */
+  width: 800rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0,0,0,0.05);
+  align-items: center;
+}
+
+.tab.active {
+  color: #07C160;
+  font-weight: bold;
+  border-bottom: 6rpx solid #07C160;
+}
+
+.tab-content {
+  padding: 20rpx;
+}
+
+.map-entry {
+  background: white;
+  padding: 60rpx 40rpx;
+  border-radius: 20rpx;
+  text-align: center;
+  margin-top: 20rpx;
+}
+
+.map-entry .icon { font-size: 80rpx; margin-bottom: 20rpx; }
+.map-entry .title { font-size: 42rpx; font-weight: bold; margin-bottom: 16rpx; }
+.map-entry .desc { font-size: 30rpx; color: #666; }
+
+.empty-state, .discover-section {
+  text-align: center;
+  padding: 100rpx 40rpx;
+}
+
+.upload-btn {
+  background: #07C160;
+  color: white;
+  height: 100rpx;
+  line-height: 100rpx;
+  font-size: 38rpx;
+  border-radius: 50rpx;
+  margin: 40rpx 0;
+}
+
+.forum-section {
+  padding: 20rpx;
+}
+
+.post-card {
+  background: white;
+  padding: 30rpx;
+  border-radius: 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.post-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  margin-right: 20rpx;
+}
+
+.user-info { flex: 1; }
+.nickname { font-size: 32rpx; font-weight: bold; }
+.time { font-size: 26rpx; color: #999; }
+
+.content {
+  font-size: 32rpx;
+  line-height: 1.6;
+  color: #333;
+  margin-bottom: 20rpx;
+}
+
+.actions {
+  display: flex;
+  gap: 40rpx;
+  font-size: 30rpx;
+  color: #666;
+  margin-top: 20rpx;
+}
+
+.action-item {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+/* 悬浮发布按钮 - 固定在屏幕下方80%位置 */
+.float-publish {
+  position: fixed;
+  bottom: 10%;           /* 控制垂直位置：20% = 从底部往上80% */
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  z-index: 100;
+  pointer-events: none;  /* 让按钮下方内容可滚动 */
+}
+
+.float-btn {
+  pointer-events: auto;  /* 按钮本身可点击 */
+  background: #07C160;
+  color: white;
+  height: 100rpx;
+  line-height: 100rpx;
+  font-size: 36rpx;
+  padding: 0 60rpx;
+  border-radius: 50rpx;   /* 圆角矩形 */
+  box-shadow: 0 10rpx 30rpx rgba(7, 193, 96, 0.4);
+  font-weight: bold;
+}
+
+/* 社区投递卡片 */
+.map-section {
+  padding: 30rpx;
+}
+
+.map-card {
+  background: white;
+  padding: 40rpx 30rpx;
+  border-radius: 20rpx;
+  text-align: center;
+  box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.05);
+}
+
+.icon {
+  font-size: 80rpx;
+  display: block;
+  margin-bottom: 20rpx;
+}
+
+.title {
+  font-size: 42rpx;
+  font-weight: bold;
+  margin-bottom: 16rpx;
+}
+
+.desc {
+  font-size: 30rpx;
+  color: #666;
+  line-height: 1.5;
+}
+
+/* 上传按钮 - 固定在下方约80%位置 */
+.float-upload {
+  position: fixed;
+  bottom: 18%;           /* 控制垂直位置，可微调 15%~22% */
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  z-index: 99;
+}
+
+.upload-btn {
+  background: #07C160;
+  color: white;
+  height: 100rpx;
+  line-height: 100rpx;
+  font-size: 30rpx;
+  padding: 0 30rpx;
+  border-radius: 50rpx;
+  box-shadow: 0 10rpx 30rpx rgba(7, 193, 96, 0.35);
+}
+
+/* 原有提示文字 */
+.tip {
+  text-align: center;
+  color: #888;
+  font-size: 28rpx;
+  margin-top: 30rpx;
+  padding: 0 40rpx;
+}

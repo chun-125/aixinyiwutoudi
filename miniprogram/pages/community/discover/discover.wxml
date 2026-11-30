@@ -1,0 +1,43 @@
+<view class="container">
+  <view class="header">
+    <text class="title">发现新投递点</text>
+    <text class="desc">您看到的便利店、物业点、社区站点等都可以上传</text>
+  </view>
+
+  <view class="form">
+    <view class="form-item">
+      <text class="label">点位名称</text>
+      <input placeholder="例如：XX便利店 / XX小区物业" bindinput="onNameInput" value="{{name}}" />
+    </view>
+
+    <view class="form-item">
+      <text class="label">详细地址</text>
+      <input placeholder="请输入详细地址" bindinput="onAddressInput" value="{{address}}" />
+    </view>
+
+    <view class="form-item">
+    <text class="label">选择位置（推荐）</text>
+    <button class="location-btn" bindtap="chooseLocation">
+      📍 {{locationName || '点击选择位置'}}
+    </button>
+    </view>
+
+    <view class="form-item">
+      <text class="label">联系电话（可选）</text>
+      <input type="number" placeholder="方便平台联系验证" bindinput="onPhoneInput" value="{{phone}}" maxlength="11" />
+    </view>
+
+    <view class="form-item">
+      <text class="label">备注信息</text>
+      <textarea placeholder="例如：门口有绿色箱子 / 24小时可投" bindinput="onRemarkInput" value="{{remark}}" />
+    </view>
+  </view>
+
+  <button class="submit-btn" bindtap="submitPoint" disabled="{{!canSubmit}}">
+    提交审核
+  </button>
+
+  <view class="tip">
+    提交后平台将尽快审核，审核通过后将显示在地图中
+  </view>
+</view>

@@ -1,0 +1,110 @@
+.container {
+  padding: 40rpx 30rpx;
+  background: #f8f8f8;
+  min-height: 100vh;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 60rpx;
+}
+
+.heart {
+  font-size: 120rpx;
+  margin-bottom: 20rpx;
+}
+
+.title {
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #07C160;
+  margin-bottom: 16rpx;
+}
+
+.slogan {
+  font-size: 30rpx;
+  color: #666;
+  line-height: 1.6;
+}
+
+.cards {
+  display: flex;
+  gap: 30rpx;
+}
+
+.card {
+  flex: 1;
+  background: white;
+  border-radius: 24rpx;
+  padding: 30rpx 30rpx;
+  text-align: center;
+  box-shadow: 0 8rpx 30rpx rgba(0,0,0,0.06);
+}
+
+.icon {
+  font-size: 80rpx;
+  margin-bottom: 20rpx;
+}
+
+.card-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  margin-bottom: 12rpx;
+}
+
+.card-desc {
+  font-size: 28rpx;
+  color: #666;
+  line-height: 1.5;
+  margin-bottom: 40rpx;
+}
+
+.tip-item {
+  font-size: 32rpx;
+  color: #333;
+  margin: 25rpx 0;
+  text-align: left;
+}
+
+.gongyi-box {
+  background: white;
+  border-radius: 24rpx;
+  padding: 50rpx 40rpx;
+  font-size: 30rpx;
+  color: #07C160;
+  line-height: 1.8;
+  margin-top: 40rpx;
+}
+
+/* 上门回收卡片样式 */
+.recovery-card {
+  background: linear-gradient(to right, #FF9800, #F57C00);
+  color: white;
+  margin-top: 20rpx;
+}
+
+.card-icon {
+  font-size: 60rpx;
+  margin-right: 30rpx;
+  width: 80rpx;
+}
+
+.action-btn {
+  background: #07C160;
+  color: white;
+  height: 80rpx;
+  line-height: 80rpx;
+  font-size: 32rpx;
+  border-radius: 40rpx;
+  width: 100%;
+}
+
+/* 底部提示 */
+.footer-tip {
+  margin-top: 80rpx;
+  text-align: center;
+  font-size: 28rpx;
+  color: #888;
+  line-height: 1.8;
+}
+
