@@ -1,4 +1,4 @@
-﻿const { COLLECTIONS, SEED_CONFIGS, SEED_POINTS, ADMIN_OPENIDS } = require('../config')
+const { COLLECTIONS, SEED_CONFIGS, SEED_POINTS, ADMIN_OPENIDS } = require('../config')
 const { USER_ROLE } = require('./enums')
 
 // 投递码字符集：去掉容易混淆的 0/O/1/I
@@ -253,6 +253,75 @@ async function normalizeUsers(ctx) {
   return result
 }
 
+// 历史数据里的中文状态值 → 英文枚举
+const AUDIT_STATUS_MAP = {
+  待审核: 'pending',
+  通过: 'approved',
+  已通过: 'approved',
+  已驳回: 'rejected',
+  驳回: 'rejected',
+}
+const POINT_STATUS_MAP = {
+  正常: 'normal',
+  可投递: 'normal',
+  满箱: 'full',
+  已满箱: 'full',
+  维护中: 'maintenance',
+  已关闭: 'closed',
+}
+
+// 修复历史点位：中文状态 → 英文枚举，补齐 deleted/code/location 等缺失字段
+async function normalizePoints(ctx) {
+  const result = { scanned: 0, patched: 0 }
+  let res
+  try {
+    res = await ctx.db.collection('delivery_points').limit(100).get()
+  } catch (e) {
+    return result
+  }
+
+  const list = res.data || []
+  result.scanned = list.length
+
+  for (const p of list) {
+    const patch = {}
+    if (p.deleted === undefined) patch.deleted = false
+
+    const audit = p.auditStatus !== undefined ? p.auditStatus : p.status
+    if (audit === undefined) patch.auditStatus = 'approved'
+    else if (AUDIT_STATUS_MAP[audit]) patch.auditStatus = AUDIT_STATUS_MAP[audit]
+    else if (!['pending', 'approved', 'rejected'].includes(audit)) patch.auditStatus = 'approved'
+
+    if (p.pointStatus === undefined) patch.pointStatus = 'normal'
+    else if (POINT_STATUS_MAP[p.pointStatus]) patch.pointStatus = POINT_STATUS_MAP[p.pointStatus]
+
+    if (!p.code) patch.code = await nextPointCode(ctx)
+    if (p.location === undefined && isFinite(p.latitude) && isFinite(p.longitude)) {
+      patch.location = ctx.db.Geo.Point(Number(p.longitude), Number(p.latitude))
+    }
+    if (p.ratingAvg === undefined) patch.ratingAvg = 0
+    if (p.ratingCount === undefined) patch.ratingCount = 0
+    if (p.currentLoad === undefined) patch.currentLoad = 0
+    if (p.communityName === undefined) patch.communityName = ''
+    if (p.photos === undefined) patch.photos = []
+    if (p.openTime === undefined) patch.openTime = { weekdays: [1, 2, 3, 4, 5, 6, 7], text: '' }
+    if (p.ownerType === undefined) patch.ownerType = 'platform'
+    if (p.createdAt === undefined) patch.createdAt = p.createTime || new Date()
+
+    if (Object.keys(patch).length) {
+      patch.updatedAt = ctx.db.serverDate()
+      try {
+        await ctx.db.collection('delivery_points').doc(p._id).update({ data: patch })
+        result.patched++
+      } catch (e) {
+        // 单条失败不影响其他记录
+      }
+    }
+  }
+
+  return result
+}
+
 /**
  * 幂等初始化：建集合 → 种子配置 → 种子点位 → 标记已初始化
  * 重复调用安全；force=true 时重新补种子（仍不覆盖已有 key/点位）
@@ -264,8 +333,9 @@ async function ensureInit(ctx, { force = false } = {}) {
     // 补齐后来新增的配置键（只补缺失的，不覆盖已有值）
     await seedConfigs(ctx)
     const normalized = await normalizeUsers(ctx)
+    const points = await normalizePoints(ctx)
     const admins = await ensureAdmins(ctx)
-    return { created: [], initialized: false, normalized, admins }
+    return { created: [], initialized: false, normalized, points, admins }
   }
 
   const created = await ensureCollections(ctx)
@@ -273,9 +343,10 @@ async function ensureInit(ctx, { force = false } = {}) {
   const seededPoints = await seedPoints(ctx)
   await setConfig(ctx, 'db.initialized', { at: Date.now() }, 'system', '数据库初始化标记')
   const normalized = await normalizeUsers(ctx)
+  const points = await normalizePoints(ctx)
   const admins = await ensureAdmins(ctx)
 
-  return { created, initialized: true, seededPoints, normalized, admins }
+  return { created, initialized: true, seededPoints, normalized, points, admins }
 }
 
 module.exports = {
@@ -287,6 +358,7 @@ module.exports = {
   getAdminOpenids,
   appendAdminOpenid,
   normalizeUsers,
+  normalizePoints,
   nextPointCode,
   randomCode,
 }
