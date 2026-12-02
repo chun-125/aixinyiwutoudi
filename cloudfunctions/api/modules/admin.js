@@ -15,6 +15,35 @@ const { getRules, calcDeliverPoints, calcPickupPoints, grantPoints, countTodayDe
 
 const OPERATOR = [USER_ROLE.OPERATOR]
 
+// 把"实际总件数"按原分类比例分摊（管理端只改总数时的便捷处理）
+function scaleItems(baseItems, target) {
+  const total = Number(target)
+  if (!Number.isInteger(total) || total <= 0) return []
+  const base = (baseItems || []).filter((i) => i && i.count > 0)
+  if (!base.length) return [{ category: 'other', count: total }]
+
+  const sum = base.reduce((s, i) => s + i.count, 0)
+  const scaled = base.map((i) => ({
+    category: i.category,
+    count: Math.max(0, Math.round((i.count * total) / sum)),
+  }))
+
+  let diff = total - scaled.reduce((s, i) => s + i.count, 0)
+  let guard = 0
+  while (diff !== 0 && scaled.length && guard < 200) {
+    const item = scaled[guard % scaled.length]
+    if (diff > 0) {
+      item.count += 1
+      diff -= 1
+    } else if (item.count > 1) {
+      item.count -= 1
+      diff += 1
+    }
+    guard += 1
+  }
+  return scaled.filter((i) => i.count > 0)
+}
+
 // 手动/自动初始化数据库
 async function initDb(ctx, payload = {}) {
   return ensureInit(ctx, { force: !!payload.force })
@@ -280,6 +309,9 @@ async function verifyDeliver(ctx, payload = {}) {
 
   // 实际件数：管理员可修正用户填报
   let items = payload.verifiedItems
+  if ((!Array.isArray(items) || !items.length) && payload.verifiedTotal) {
+    items = scaleItems(record.items, payload.verifiedTotal)
+  }
   if (!Array.isArray(items) || !items.length) items = record.items || []
   const merged = {}
   for (const it of items) {

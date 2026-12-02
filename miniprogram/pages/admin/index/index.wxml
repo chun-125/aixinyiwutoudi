@@ -1,58 +1,117 @@
-<view class="container">
-  <view class="tabs">
-    <view class="tab {{currentTab === 0 ? 'active' : ''}}" bindtap="switchTab" data-index="0">上门取件预约</view>
-    <view class="tab {{currentTab === 1 ? 'active' : ''}}" bindtap="switchTab" data-index="1">待审核投递点</view>
+<view class="page">
+
+  <view wx:if="{{!authorized}}" class="state">
+    <view class="state-desc">正在校验管理员权限…</view>
   </view>
 
-  <!-- 上门取件预约 Tab -->
-<block wx:if="{{currentTab === 0}}">
-  <view class="section">
-    <view class="section-title">上门取件预约列表</view>
-    <scroll-view scroll-y class="list">
-      <block wx:for="{{pickupList}}" wx:key="_id">
-        <view class="list-item">
-          <view class="info">
-            <text class="name">{{item.name || '匿名用户'}}</text>
-            <text class="phone">{{item.phone}}</text>
-            <text class="address">{{item.address}}</text>
-            <text class="time">预约时间：{{item.pickupTime}}</text>
+  <block wx:else>
+    <!-- 概览 -->
+    <view class="overview" wx:if="{{stats}}">
+      <view class="ov-item">
+        <view class="ov-num">{{stats.pendingApply}}</view>
+        <view class="ov-label">待审点位</view>
+      </view>
+      <view class="ov-item">
+        <view class="ov-num warn">{{stats.deliverPending}}</view>
+        <view class="ov-label">待核验投递</view>
+      </view>
+      <view class="ov-item">
+        <view class="ov-num warn">{{stats.pickupPending}}</view>
+        <view class="ov-label">待接单</view>
+      </view>
+      <view class="ov-item">
+        <view class="ov-num">{{stats.pointTotal}}</view>
+        <view class="ov-label">在线点位</view>
+      </view>
+    </view>
+
+    <!-- Tabs -->
+    <view class="tabs">
+      <view
+        wx:for="{{tabs}}"
+        wx:key="key"
+        class="tab {{currentTab === index ? 'active' : ''}}"
+        data-index="{{index}}"
+        bindtap="switchTab">
+        {{item.label}}<text wx:if="{{index === 0 && counts.apply}}">（{{counts.apply}}）</text><text wx:if="{{index === 1 && counts.deliver}}">（{{counts.deliver}}）</text>
+      </view>
+    </view>
+
+    <view wx:if="{{loading}}" class="state"><view class="state-desc">加载中…</view></view>
+
+    <block wx:else>
+      <!-- 待审核点位 -->
+      <block wx:if="{{currentTab === 0}}">
+        <view wx:if="{{applies.length === 0}}" class="empty">没有待审核的点位</view>
+        <view wx:for="{{applies}}" wx:key="_id" class="card">
+          <view class="card-head">
+            <text class="card-title">{{item.name}}</text>
+            <text class="tag">{{item.typeLabel}}</text>
           </view>
-          
-          <view class="status {{item.status === '待取件' ? 'pending' : 'done'}}">
-            {{item.status || '待取件'}}
+          <view class="line">地址：{{item.address}}</view>
+          <view class="line" wx:if="{{item.communityName}}">小区：{{item.communityName}}</view>
+          <view class="line" wx:if="{{item.description}}">说明：{{item.description}}</view>
+          <view class="line muted">提交于 {{item.timeText}}</view>
+
+          <view class="photos" wx:if="{{item.photos.length}}">
+            <image
+              wx:for="{{item.photos}}"
+              wx:for-item="p"
+              wx:key="*this"
+              class="thumb"
+              src="{{p}}"
+              mode="aspectFill"
+              data-url="{{p}}"
+              data-urls="{{item.photos}}"
+              bindtap="previewPhoto" />
           </view>
 
-          <!-- 新增：操作按钮 -->
-          <view class="action" wx:if="{{item.status === '待取件' || !item.status}}">
-            <button class="complete-btn" bindtap="markPickupComplete" data-id="{{item._id}}">
-              ✅ 已完成取件
-            </button>
+          <view class="actions">
+            <view class="btn ghost" data-id="{{item._id}}" bindtap="rejectApply">驳回</view>
+            <view class="btn primary" data-id="{{item._id}}" data-name="{{item.name}}" bindtap="approveApply">通过</view>
           </view>
         </view>
       </block>
-    </scroll-view>
-  </view>
-</block>
 
-  <!-- 待审核投递点 Tab -->
-  <block wx:if="{{currentTab === 1}}">
-    <view class="section">
-      <view class="section-title">用户上传的投递点（待审核）</view>
-      <scroll-view scroll-y class="list">
-        <block wx:for="{{pointApplyList}}" wx:key="_id">
-          <view class="list-item">
-            <view class="info">
-              <text class="name">{{item.name}}</text>
-              <text class="address">{{item.address}}</text>
-              <text class="time">提交时间：{{item.createTime}}</text>
-            </view>
-            <view class="action">
-              <button class="pass-btn" bindtap="approvePoint" data-id="{{item._id}}">通过</button>
-              <button class="reject-btn" bindtap="rejectPoint" data-id="{{item._id}}">驳回</button>
-            </view>
+      <!-- 待核验投递 -->
+      <block wx:elif="{{currentTab === 1}}">
+        <view wx:if="{{delivers.length === 0}}" class="empty">没有待核验的投递</view>
+        <view wx:for="{{delivers}}" wx:key="recordNo" class="card">
+          <view class="card-head">
+            <text class="card-title">{{item.pointName}}</text>
+            <text class="tag">待核验</text>
           </view>
-        </block>
-      </scroll-view>
-    </view>
+          <view class="line">件数：{{item.itemsText}}</view>
+          <view class="line muted">单号 {{item.recordNo}} · {{item.timeText}}</view>
+          <view class="line muted">用户填报 {{item.totalItems}} 件，预计 {{item.estimatedPoints}} 分</view>
+
+          <view class="actions">
+            <view class="btn ghost" data-no="{{item.recordNo}}" bindtap="rejectDeliver">判无效</view>
+            <view class="btn primary" data-no="{{item.recordNo}}" data-items="{{item.totalItems}}" bindtap="verifyDeliver">核验回收</view>
+          </view>
+        </view>
+      </block>
+
+      <!-- 上门订单 -->
+      <block wx:else>
+        <view wx:if="{{orders.length === 0}}" class="empty">没有上门订单</view>
+        <view wx:for="{{orders}}" wx:key="orderNo" class="card">
+          <view class="card-head">
+            <text class="card-title">{{item.contactName}} {{item.contactPhone}}</text>
+            <text class="tag {{item.status}}">{{item.statusLabel}}</text>
+          </view>
+          <view class="line">地址：{{item.region[0]}}{{item.region[1]}}{{item.region[2]}} {{item.address}}</view>
+          <view class="line">预约：{{item.expectDate}} {{item.expectSlot}}</view>
+          <view class="line" wx:if="{{item.clothesDesc}}">衣物：{{item.clothesDesc}}</view>
+          <view class="line muted">单号 {{item.orderNo}} · {{item.timeText}}</view>
+
+          <view class="actions" wx:if="{{item.status === 'pending' || item.status === 'accepted'}}">
+            <view class="btn primary" data-no="{{item.orderNo}}" bindtap="completeOrder">完成回收</view>
+          </view>
+        </view>
+      </block>
+    </block>
+
   </block>
+
 </view>
