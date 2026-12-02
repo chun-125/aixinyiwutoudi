@@ -38,7 +38,8 @@ async function maybePromoteFirstUser(ctx, user) {
       .where({ key: 'bootstrap.firstUserAdmin' })
       .limit(1)
       .get()
-    const enabled = !!(cfg.data[0] && cfg.data[0].value === true)
+    // 配置键不存在时默认开启（老库没有这个键，不能让兜底失效）
+    const enabled = cfg.data.length === 0 ? true : cfg.data[0].value === true
     if (!enabled) return user
 
     const admins = await ctx.db.collection('users').where({ role: USER_ROLE.OPERATOR }).count()

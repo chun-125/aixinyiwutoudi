@@ -217,6 +217,8 @@ async function ensureInit(ctx, { force = false } = {}) {
   // 先判断是否已初始化：已初始化时只做数据修复与管理员补齐，避免每次冷启动都尝试建集合
   const initialized = await isInitialized(ctx)
   if (initialized && !force) {
+    // 补齐后来新增的配置键（只补缺失的，不覆盖已有值）
+    await seedConfigs(ctx)
     const normalized = await normalizeUsers(ctx)
     const admins = await ensureAdmins(ctx)
     return { created: [], initialized: false, normalized, admins }
