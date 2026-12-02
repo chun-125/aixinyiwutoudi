@@ -2,22 +2,18 @@
 
   <!-- 用户信息 -->
   <view class="profile">
-    <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+    <view class="avatar-btn" bindtap="onTapAvatar">
       <image wx:if="{{user.avatarUrl}}" class="avatar" src="{{user.avatarUrl}}" mode="aspectFill" />
       <view wx:else class="avatar avatar-empty">👤</view>
-    </button>
+    </view>
 
     <view class="profile-main">
-      <view wx:if="{{!editing}}" class="name-row">
-        <text class="nickname">{{user.nickName || '点击右侧编辑昵称'}}</text>
+      <view class="name-row">
+        <text class="nickname">{{user.nickName || '点击编辑昵称'}}</text>
         <text wx:if="{{role !== 'user'}}" class="role-badge">管理员</text>
-        <text class="edit-link" bindtap="toggleEdit">编辑</text>
+        <text class="edit-link" bindtap="onEditNickname">编辑</text>
       </view>
-      <view wx:else class="name-edit">
-        <input class="nick-input" type="nickname" value="{{nickInput}}" placeholder="输入昵称" bindinput="onNickInput" maxlength="20" />
-        <text class="save-link" bindtap="saveNickname">保存</text>
-      </view>
-      <view class="subtitle">头像和昵称仅用于社区展示</view>
+      <view class="subtitle">点头像可更换，昵称用于社区展示</view>
     </view>
   </view>
 

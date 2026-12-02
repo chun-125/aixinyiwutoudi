@@ -138,13 +138,17 @@ Page({
       })
 
       this.setData({ submitting: false })
-      wx.showModal({
-        title: '预约成功',
-        content: `订单号：${res.orderNo}\n我们会在 ${d.expectDate} 上门取件，请保持手机畅通。`,
-        showCancel: false,
-        confirmText: '查看我的预约',
-        success: () => wx.switchTab({ url: '/pages/me/me' }),
-      })
+
+      // 部分基础库在 hideLoading 后立刻 showModal 会被吞掉，延后一点再弹
+      setTimeout(() => {
+        wx.showModal({
+          title: '预约成功',
+          content: `订单号：${res.orderNo}\n我们会在 ${d.expectDate} 上门取件，请保持手机畅通。`,
+          showCancel: false,
+          confirmText: '查看我的预约',
+          success: () => wx.switchTab({ url: '/pages/me/me' }),
+        })
+      }, 200)
     } catch (e) {
       this.setData({ submitting: false })
     }
