@@ -54,23 +54,29 @@ Page({
   },
 
   onLoad(options = {}) {
-    const pointId = options.pointId || ''
-    const code = String(options.code || '').toUpperCase()
+    console.log('[deliver] onLoad', options)
+    try {
+      const pointId = options.pointId || ''
+      const code = String(options.code || '').toUpperCase()
 
-    this.setData({
-      pointId,
-      code,
-      categories: CLOTH_CATEGORIES.map((c) => ({ value: c.value, label: c.label, count: 0 })),
-    })
+      this.setData({
+        pointId,
+        code,
+        categories: CLOTH_CATEGORIES.map((c) => ({ value: c.value, label: c.label, count: 0 })),
+      })
 
-    this.loadRules()
+      this.loadRules()
 
-    if (code) {
-      this.verifyByCode(code)
-    } else if (pointId) {
-      this.loadPoint(pointId)
-    } else {
-      this.setData({ loading: false, error: '缺少点位信息，请从点位详情页进入' })
+      if (code) {
+        this.verifyByCode(code)
+      } else if (pointId) {
+        this.loadPoint(pointId)
+      } else {
+        this.setData({ loading: false, error: '缺少点位信息，请从点位详情页进入' })
+      }
+    } catch (e) {
+      console.error('投递页初始化失败', e)
+      this.setData({ loading: false, error: '页面初始化失败：' + ((e && e.message) || e) })
     }
   },
 

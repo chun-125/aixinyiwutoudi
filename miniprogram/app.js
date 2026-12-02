@@ -50,4 +50,18 @@ App({
     if (this.globalData.user) return Promise.resolve(this.globalData.user)
     return this.login().catch(() => null)
   },
+
+  // 全局异常兜底：保证错误能在 Console 里被看到
+  onError(err) {
+    console.error('[全局异常]', err)
+  },
+
+  onUnhandledRejection(res) {
+    console.error('[未捕获 Promise]', res && res.reason)
+  },
+
+  onPageNotFound(res) {
+    console.error('[页面不存在]', res)
+    wx.switchTab({ url: '/pages/index/index' })
+  },
 })

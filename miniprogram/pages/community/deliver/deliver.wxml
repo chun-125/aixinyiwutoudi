@@ -1,5 +1,10 @@
 <view class="page">
 
+  <!-- 临时调试栏：定位空白页问题后删除 -->
+  <view style="padding:16rpx 24rpx;background:#fffbe6;color:#ad6800;font-size:22rpx;line-height:1.6;">
+    调试 loading={{loading}} | error={{error}} | point={{point && point.name}} | cats={{categories.length}} | photos={{photos.length}}
+  </view>
+
   <view wx:if="{{loading}}" class="state">
     <view class="state-desc">正在确认投递点…</view>
   </view>
