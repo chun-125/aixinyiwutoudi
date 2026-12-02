@@ -12,3 +12,18 @@ $RECYCLE.BIN/
 
 # Node.js
 node_modules/
+miniprogram_npm/
+
+# 微信开发者工具本地私有配置（个人编译设置，提交易冲突）
+project.private.config.json
+
+# 论文素材（体积大，不属于小程序代码）
+_thesis_extract/
+
+# 临时提取脚本
+_*.py
+
+# 日志与编辑器
+*.log
+.idea/
+.vscode/
