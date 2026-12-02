@@ -66,12 +66,51 @@ Page({
   navigateToPoint() {
     const p = this.data.point
     if (!p) return
+
+    // 开发者工具模拟器没有地图 App，调起会报 ERR_UNKNOWN_URL_SCHEME
+    let platform = ''
+    try {
+      platform = wx.getSystemInfoSync().platform
+    } catch (e) {
+      platform = ''
+    }
+    if (platform === 'devtools') {
+      wx.showModal({
+        title: '模拟器无法调起地图',
+        content: `这是开发者工具的限制，真机上会打开微信内置地图并支持驾车/步行路线。\n\n地址：${p.address}`,
+        confirmText: '复制地址',
+        success: (res) => {
+          if (res.confirm) this.copyAddress()
+        },
+      })
+      return
+    }
+
     wx.openLocation({
       latitude: Number(p.latitude),
       longitude: Number(p.longitude),
       name: p.name || '投递点',
       address: p.address || '',
       scale: 18,
+      fail: () => {
+        wx.showModal({
+          title: '无法打开地图',
+          content: `请复制地址到地图 App 中搜索：\n\n${p.address}`,
+          confirmText: '复制地址',
+          success: (res) => {
+            if (res.confirm) this.copyAddress()
+          },
+        })
+      },
+    })
+  },
+
+  copyAddress() {
+    const p = this.data.point
+    if (!p || !p.address) return
+    wx.setClipboardData({
+      data: p.address,
+      success: () => wx.showToast({ title: '地址已复制', icon: 'success' }),
     })
   },
 

@@ -39,6 +39,9 @@ Page({
     return new Promise((resolve) => {
       wx.getLocation({
         type: 'gcj02',
+        // 真机上开启高精度定位，模拟器会忽略这两个参数
+        isHighAccuracy: true,
+        highAccuracyExpireTime: 4000,
         success: (res) => {
           this.setData({ latitude: res.latitude, longitude: res.longitude, located: true })
           this.loadPoints(res.latitude, res.longitude).then(resolve)
@@ -156,6 +159,22 @@ Page({
   recenter() {
     this.setData({ latitude: DEFAULT_LAT, longitude: DEFAULT_LNG })
     this.locateAndLoad()
+  },
+
+  // 手动选择位置：模拟器定位不准、或用户在服务城市以外时使用
+  chooseSelfLocation() {
+    wx.chooseLocation({
+      success: (res) => {
+        this.setData({ latitude: res.latitude, longitude: res.longitude, located: true })
+        this.loadPoints(res.latitude, res.longitude)
+      },
+      fail: (e) => {
+        // 用户取消时也会走 fail，不提示
+        if (e && e.errMsg && e.errMsg.indexOf('cancel') === -1) {
+          wx.showToast({ title: '选择位置失败', icon: 'none' })
+        }
+      },
+    })
   },
 
   // 上传投递点
