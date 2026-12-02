@@ -1,46 +1,106 @@
-.container { padding: 30rpx; background: #f8f8f8; min-height: 100vh; }
-
-.title {
-  font-size: 48rpx;
-  font-weight: bold;
-  color: #07C160;
-  text-align: center;
-  margin: 40rpx 0 60rpx;
+.page {
+  min-height: 100vh;
+  padding: 24rpx 0 60rpx;
+  background: #f5f6f7;
+  box-sizing: border-box;
 }
 
-.form-item {
-  background: white;
-  padding: 30rpx;
+.hero {
+  padding: 16rpx 40rpx 24rpx;
+}
+.hero-title {
+  font-size: 40rpx;
+  font-weight: 600;
+  color: #222222;
+}
+.hero-desc {
+  margin-top: 8rpx;
+  font-size: 26rpx;
+  color: #888888;
+}
+
+.card {
+  margin: 20rpx;
+  padding: 8rpx 28rpx;
   border-radius: 20rpx;
-  margin-bottom: 30rpx;
+  background: #ffffff;
 }
 
+.field {
+  display: flex;
+  align-items: center;
+  padding: 26rpx 0;
+  border-bottom: 1rpx solid #f5f5f5;
+  font-size: 28rpx;
+}
+.field:last-child {
+  border-bottom: none;
+}
 .label {
-  display: block;
-  font-size: 30rpx;
-  color: #666;
-  margin-bottom: 15rpx;
+  width: 160rpx;
+  flex-shrink: 0;
+  color: #666666;
+}
+.input {
+  flex: 1;
+  font-size: 28rpx;
+  color: #222222;
+}
+.picker-value {
+  flex: 1;
+  color: #222222;
+}
+.textarea {
+  flex: 1;
+  height: 120rpx;
+  font-size: 28rpx;
+  color: #222222;
 }
 
-input, textarea {
-  width: 100%;
-  font-size: 32rpx;
-  padding: 10rpx 0;
+.locate-btn {
+  padding: 20rpx 0 24rpx;
+  font-size: 24rpx;
+  color: #07c160;
 }
 
-.submit-btn {
-  background: #07C160;
-  color: white;
-  height: 100rpx;
-  line-height: 100rpx;
-  font-size: 38rpx;
-  border-radius: 50rpx;
-  margin: 60rpx 40rpx 40rpx;
+.slots {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+}
+.slot {
+  margin: 6rpx 12rpx 6rpx 0;
+  padding: 10rpx 20rpx;
+  border: 1rpx solid #e0e0e0;
+  border-radius: 28rpx;
+  font-size: 24rpx;
+  color: #666666;
+}
+.slot.active {
+  border-color: #07c160;
+  background: #eef9f2;
+  color: #07c160;
 }
 
 .tips {
+  margin: 24rpx 40rpx 0;
+  font-size: 22rpx;
+  color: #999999;
+  line-height: 1.8;
+}
+
+.submit {
+  margin: 40rpx 20rpx 0;
+  height: 92rpx;
+  line-height: 92rpx;
   text-align: center;
-  font-size: 28rpx;
-  color: #888;
-  line-height: 1.6;
+  border-radius: 46rpx;
+  background: #07c160;
+  color: #ffffff;
+  font-size: 32rpx;
+  font-weight: 600;
+}
+.submit.disabled {
+  background: #cccccc;
+  font-weight: 400;
 }

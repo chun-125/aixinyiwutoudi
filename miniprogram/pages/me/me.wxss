@@ -1,284 +1,273 @@
-.container { 
-  padding: 20rpx; 
-  background: #f8f8f8; 
-  min-height: 100vh; 
-}
-/* 用户授权头部 */
-.user-header-btn {
-  padding: 0;
-  margin: 0 0 30rpx 0;
-  background: transparent;
-  border: none;
-  width: 100%;
+.page {
+  min-height: 100vh;
+  padding-bottom: 60rpx;
+  background: #f5f6f7;
+  box-sizing: border-box;
 }
 
-.user-header {
-  background: white;
-  padding: 40rpx 40rpx;
-  border-radius: 24rpx;
+/* 用户信息 */
+.profile {
   display: flex;
   align-items: center;
-  width: 100%;
-  box-shadow: 0 4rpx 20rpx rgba(7, 193, 96, 0.1);
+  padding: 32rpx 28rpx;
+  background: #ffffff;
 }
-
+.avatar-btn {
+  padding: 0;
+  margin: 0;
+  width: 120rpx;
+  height: 120rpx;
+  background: transparent;
+  line-height: normal;
+  flex-shrink: 0;
+}
+.avatar-btn::after {
+  border: none;
+}
 .avatar {
   width: 120rpx;
   height: 120rpx;
   border-radius: 50%;
-  border: 6rpx solid #07C160;
-  margin-right: 30rpx;
+  background: #f2f3f5;
 }
-
-.user-info {
+.avatar-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 56rpx;
+}
+.profile-main {
   flex: 1;
+  margin-left: 24rpx;
+  min-width: 0;
 }
-
+.name-row {
+  display: flex;
+  align-items: center;
+}
 .nickname {
-  font-size: 42rpx;
-  font-weight: bold;
-  color: #333;
-}
-
-.subtitle {
-  font-size: 28rpx;
-  color: #999;
-}
-
-.login-tip {
-  font-size: 26rpx;
-  color: #07C160;
-  margin-top: 12rpx;
-}
-
-/* ==================== 统计卡片 ==================== */
-.stats-card {
-  background: white;
-  border-radius: 24rpx;
-  padding: 40rpx 20rpx;
-  display: flex;
-  margin-bottom: 40rpx;
-  box-shadow: 0 4rpx 20rpx rgba(7,193,96,0.1);
-}
-
-.stat-item { 
-  flex: 1; 
-  text-align: center; 
-}
-
-.big-num { 
-  font-size: 68rpx; 
-  font-weight: bold; 
-  color: #07C160; 
-  line-height: 1; 
-}
-
-.label { 
-  font-size: 30rpx; 
-  color: #666; 
-  margin-top: 10rpx; 
-}
-
-/* ==================== 投递记录 ==================== */
-.section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0 10rpx;
-  margin-bottom: 20rpx;
-}
-
-.section-header text:first-child { 
-  font-size: 36rpx; 
-  font-weight: bold; 
-}
-
-.count { 
-  font-size: 30rpx; 
-  color: #07C160; 
-}
-
-.record-card {
-  background: white;
-  padding: 30rpx;
-  border-radius: 20rpx;
-  margin-bottom: 20rpx;
-  display: flex;
-  justify-content: space-between;
-}
-
-.record-main { flex: 1; }
-.point-name { font-size: 36rpx; font-weight: bold; }
-.address { font-size: 30rpx; color: #666; margin: 10rpx 0; }
-.time { font-size: 28rpx; color: #999; }
-
-.record-side { text-align: right; }
-.points { color: #07C160; font-size: 38rpx; font-weight: bold; }
-.categories { font-size: 28rpx; color: #FF9800; margin-top: 8rpx; }
-
-.empty {
-  text-align: center;
-  padding: 80rpx 20rpx;
-  color: #999;
-}
-
-.footer {
-  text-align: center;
-  color: #07C160;
-  font-size: 30rpx;
-  margin-top: 80rpx;
-  padding-bottom: 40rpx;
-}
-
-/* 投递记录折叠样式 */
-.record-list {
-  margin-bottom: 20rpx;
-}
-
-.view-all-btn {
-  background: #f8f8f8;
-  color: #07C160;
-  border: 2rpx solid #07C160;
-  height: 80rpx;
-  line-height: 80rpx;
-  font-size: 32rpx;
-  border-radius: 40rpx;
-  margin: 20rpx 0 40rpx;
-}
-
-/* 管理员入口 */
-.admin-entry {
-  margin: 60rpx 30rpx 40rpx;
-  padding: 30rpx;
-  background: white;
-  border-radius: 20rpx;
-  text-align: center;
-  border: 2rpx dashed #999;
-}
-
-.admin-text {
-  color: #999;
-  font-size: 28rpx;
-}
-
-/* 记录导航栏 */
-.record-tabs {
-  display: flex;
-  background: white;
-  margin: 30rpx 30rpx 20rpx;
-  border-radius: 16rpx;
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #222222;
+  max-width: 320rpx;
   overflow: hidden;
-  box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.06);
-  width: 800rpx;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.role-badge {
+  margin-left: 12rpx;
+  padding: 2rpx 12rpx;
+  border-radius: 8rpx;
+  background: #eef9f2;
+  color: #07c160;
+  font-size: 20rpx;
+}
+.edit-link {
+  margin-left: auto;
+  font-size: 24rpx;
+  color: #07c160;
+}
+.name-edit {
+  display: flex;
+  align-items: center;
+}
+.nick-input {
+  flex: 1;
+  height: 60rpx;
+  padding: 0 16rpx;
+  border-radius: 8rpx;
+  background: #f5f6f7;
+  font-size: 28rpx;
+}
+.save-link {
+  margin-left: 16rpx;
+  font-size: 26rpx;
+  color: #07c160;
+}
+.subtitle {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #aaaaaa;
 }
 
-.record-tab {
+/* 数据 */
+.stats {
+  display: flex;
+  align-items: center;
+  padding: 28rpx 0;
+  background: #ffffff;
+  margin-top: 2rpx;
+}
+.stat {
   flex: 1;
   text-align: center;
-  padding: 24rpx 0;
-  font-size: 30rpx;
-  color: #666;
+}
+.stat-num {
+  font-size: 40rpx;
+  font-weight: 600;
+  color: #07c160;
+}
+.stat-num.pending {
+  color: #ff9500;
+}
+.stat-label {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #999999;
+}
+.stat-divider {
+  width: 1rpx;
+  height: 48rpx;
+  background: #f0f0f0;
 }
 
-.record-tab.active {
-  background: #07C160;
-  color: white;
-  font-weight: bold;
-}
-
-/* 记录内容 */
-.section-header {
+/* 快捷入口 */
+.quick {
   display: flex;
-  justify-content: space-between;
-  padding: 0 30rpx 20rpx;
-  font-size: 32rpx;
-  font-weight: bold;
+  margin-top: 20rpx;
+  background: #ffffff;
+}
+.quick-item {
+  flex: 1;
+  padding: 30rpx 0;
+  text-align: center;
+  font-size: 28rpx;
+  color: #333333;
+  border-right: 1rpx solid #f5f5f5;
+}
+.quick-item:last-child {
+  border-right: none;
+}
+.quick-icon {
+  margin-right: 8rpx;
 }
 
-.count { color: #07C160; }
-
-.record-list {
-  padding: 0 20rpx;
+/* Tab */
+.tabs {
+  display: flex;
+  margin-top: 20rpx;
+  background: #ffffff;
+}
+.tab {
+  flex: 1;
+  padding: 26rpx 0;
+  text-align: center;
+  font-size: 28rpx;
+  color: #666666;
+  position: relative;
+}
+.tab.active {
+  color: #07c160;
+  font-weight: 600;
+}
+.tab.active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 48rpx;
+  height: 6rpx;
+  border-radius: 3rpx;
+  background: #07c160;
+  transform: translateX(-50%);
 }
 
-.record-card {
-  background: white;
-  padding: 30rpx;
-  margin-bottom: 20rpx;
+/* 列表 */
+.list {
+  padding: 20rpx 20rpx 0;
+}
+.empty {
+  padding: 100rpx 0;
+  text-align: center;
+  font-size: 26rpx;
+  color: #aaaaaa;
+}
+.record {
+  margin-bottom: 16rpx;
+  padding: 24rpx;
   border-radius: 16rpx;
+  background: #ffffff;
+}
+.record-head {
   display: flex;
-  justify-content: space-between;
   align-items: center;
 }
-
-.point-name {
-  font-size: 32rpx;
-  font-weight: 500;
-}
-
-.time {
-  font-size: 26rpx;
-  color: #999;
-  margin-top: 8rpx;
-}
-
-.points {
-  color: #07C160;
-  font-size: 34rpx;
-  font-weight: bold;
-}
-
-.view-all-btn {
-  margin: 20rpx 30rpx;
-  background: transparent;
-  border: 2rpx solid #07C160;
-  color: #07C160;
-  height: 80rpx;
-  line-height: 80rpx;
-  border-radius: 40rpx;
-}
-
-.empty {
-  text-align: center;
-  padding: 80rpx;
-  color: #999;
+.record-title {
+  flex: 1;
   font-size: 30rpx;
+  font-weight: 600;
+  color: #222222;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.record-status {
+  margin-left: 12rpx;
+  padding: 2rpx 12rpx;
+  border-radius: 20rpx;
+  font-size: 20rpx;
+  flex-shrink: 0;
+  background: #f2f3f5;
+  color: #666666;
+}
+.record-status.verified,
+.record-status.completed,
+.record-status.approved {
+  background: #eef9f2;
+  color: #07c160;
+}
+.record-status.submitted,
+.record-status.pending,
+.record-status.accepted {
+  background: #fff7e6;
+  color: #ff9500;
+}
+.record-status.rejected,
+.record-status.cancelled {
+  background: #fff1f0;
+  color: #ff3b30;
+}
+.record-desc {
+  margin-top: 10rpx;
+  font-size: 26rpx;
+  color: #666666;
+  line-height: 1.5;
+}
+.record-foot {
+  display: flex;
+  align-items: center;
+  margin-top: 12rpx;
+  font-size: 22rpx;
+  color: #aaaaaa;
+}
+.record-time {
+  flex: 1;
+}
+.record-points {
+  color: #ff9500;
+  font-weight: 600;
+}
+.record-pending {
+  color: #ff9500;
+}
+.record-note {
+  color: #ff3b30;
 }
 
-.empty-state {
+.load-more {
+  padding: 24rpx 0 40rpx;
   text-align: center;
-  padding: 120rpx 40rpx;
-  color: #888;
+  font-size: 26rpx;
+  color: #07c160;
 }
 
-.empty-state .sub {
-  display: block;
-  margin-top: 20rpx;
+/* 管理入口 */
+.admin-entry {
+  margin: 30rpx 20rpx 0;
+  padding: 28rpx;
+  border-radius: 16rpx;
+  background: #ffffff;
+  text-align: center;
   font-size: 28rpx;
-}
-
-.status {
-  padding: 4rpx 20rpx;
-  border-radius: 30rpx;
-  font-size: 26rpx;
-}
-
-.status.pending {
-  background: #FF9800;
-  color: white;
-}
-
-.status.success {
-  background: #07C160;
-  color: white;
-}
-
-.refresh-btn {
-  margin: 10rpx 30rpx 20rpx;
-  font-size: 26rpx;
-}
-
-.status.rejected {
-  background: #FF5252;
-  color: white;
+  color: #333333;
 }

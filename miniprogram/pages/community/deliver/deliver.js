@@ -54,7 +54,6 @@ Page({
   },
 
   onLoad(options = {}) {
-    console.log('[deliver] onLoad', options)
     try {
       const pointId = options.pointId || ''
       const code = String(options.code || '').toUpperCase()

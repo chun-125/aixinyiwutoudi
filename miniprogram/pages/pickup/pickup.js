@@ -1,96 +1,152 @@
+const api = require('../../utils/api')
+const { TIME_SLOTS } = require('../../utils/constants')
+
+const pad = (x) => String(x).padStart(2, '0')
+const toYmd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+
 Page({
   data: {
-    phone: '',
+    contactName: '',
+    contactPhone: '',
+    region: ['贵州省', '贵阳市', ''],
     address: '',
-    date: '',
-    description: '',
-    canSubmit: false
+    location: null,
+    expectDate: '',
+    minDate: '',
+    maxDate: '',
+    slots: TIME_SLOTS,
+    expectSlot: 'morning',
+    clothesDesc: '',
+    estimatedWeight: '',
+    submitting: false,
+    canSubmit: false,
   },
 
-  // 输入绑定
+  onLoad() {
+    const today = new Date()
+    const max = new Date(today.getTime() + 7 * 24 * 3600 * 1000)
+    this.setData({
+      minDate: toYmd(today),
+      maxDate: toYmd(max),
+      expectDate: toYmd(today),
+    })
+    this.refreshCanSubmit()
+  },
+
+  // ========== 表单 ==========
+  onNameInput(e) {
+    this.setData({ contactName: e.detail.value })
+    this.refreshCanSubmit()
+  },
+
   onPhoneInput(e) {
-    this.setData({ phone: e.detail.value })
-    this.checkCanSubmit()
+    this.setData({ contactPhone: e.detail.value.replace(/\D/g, '').slice(0, 11) })
+    this.refreshCanSubmit()
+  },
+
+  onRegionChange(e) {
+    this.setData({ region: e.detail.value })
+    this.refreshCanSubmit()
   },
 
   onAddressInput(e) {
     this.setData({ address: e.detail.value })
-    this.checkCanSubmit()
+    this.refreshCanSubmit()
   },
 
   onDateChange(e) {
-    this.setData({ date: e.detail.value })
-    this.checkCanSubmit()
+    this.setData({ expectDate: e.detail.value })
+    this.refreshCanSubmit()
+  },
+
+  onSlotTap(e) {
+    this.setData({ expectSlot: e.currentTarget.dataset.value })
   },
 
   onDescInput(e) {
-    this.setData({ description: e.detail.value })
+    this.setData({ clothesDesc: e.detail.value })
   },
 
-  // 注意：如果你有 onRemarksInput，可以保留；没有就删掉或加上这个空方法
-  onRemarksInput(e) {
-    // 如果你暂时没有使用 remarks，可以留空
+  onWeightInput(e) {
+    this.setData({ estimatedWeight: e.detail.value.replace(/[^\d.]/g, '').slice(0, 5) })
   },
 
-  checkCanSubmit() {
-    const canSubmit = 
-      this.data.phone.length === 11 && 
-      this.data.address.length > 5 && 
-      this.data.date !== '';
-
-    this.setData({ canSubmit: canSubmit })
-  },
-
-  // 提交预约
-  submitPickup() {
-    if (!this.data.phone || !this.data.address || !this.data.date) {
-      wx.showToast({ 
-        title: '请填写手机号、地址和预约时间', 
-        icon: 'none' 
-      })
-      return
-    }
-
-    if (!/^1\d{10}$/.test(this.data.phone)) {
-      wx.showToast({ title: '请输入正确的11位手机号', icon: 'none' })
-      return
-    }
-
-    wx.showLoading({ title: '提交预约中...' })
-
-    const db = wx.cloud.database()
-    const app = getApp()
-
-    db.collection('pickup_orders').add({
-      data: {
-        // 不要手动写 _openid，微信会自动添加
-        phone: this.data.phone,
-        address: this.data.address,
-        pickupTime: this.data.date,
-        clothesDesc: this.data.description || '',
-        status: '待取件',
-        createTime: db.serverDate()
-      },
+  // 选点：便于回收员导航
+  chooseLocation() {
+    wx.chooseLocation({
       success: (res) => {
-        wx.hideLoading()
-        wx.showToast({
-          title: '预约成功！我们会尽快联系您',
-          icon: 'success',
-          duration: 2000
+        this.setData({
+          location: { latitude: res.latitude, longitude: res.longitude },
+          address: this.data.address || res.address || '',
         })
-
-        setTimeout(() => {
-          wx.navigateBack({ delta: 1 })
-        }, 1500)
+        this.refreshCanSubmit()
+        wx.showToast({ title: '已定位取件地址', icon: 'success' })
       },
-      fail: (err) => {
-        wx.hideLoading()
-        console.error('预约失败', err)
-        wx.showToast({
-          title: '提交失败，请重试',
-          icon: 'none'
-        })
-      }
+      fail: () => {},
     })
-  }
+  },
+
+  refreshCanSubmit() {
+    const d = this.data
+    const ok =
+      d.contactName.trim().length > 0 &&
+      /^1[3-9]\d{9}$/.test(d.contactPhone) &&
+      d.region.length >= 2 &&
+      d.address.trim().length >= 5 &&
+      !!d.expectDate &&
+      !!d.expectSlot
+    this.setData({ canSubmit: ok })
+  },
+
+  // ========== 提交 ==========
+  async submit() {
+    if (this.data.submitting) return
+
+    const d = this.data
+    const name = d.contactName.trim()
+    const address = d.address.trim()
+
+    if (!name) return wx.showToast({ title: '请填写联系人姓名', icon: 'none' })
+    if (!/^1[3-9]\d{9}$/.test(d.contactPhone)) {
+      return wx.showToast({ title: '请输入正确的 11 位手机号', icon: 'none' })
+    }
+    if (d.region.length < 2) return wx.showToast({ title: '请选择所在地区', icon: 'none' })
+    if (address.length < 5) return wx.showToast({ title: '请填写详细地址（至少 5 个字）', icon: 'none' })
+    if (!d.expectDate) return wx.showToast({ title: '请选择上门日期', icon: 'none' })
+
+    this.setData({ submitting: true })
+    try {
+      const payload = {
+        contactName: name,
+        contactPhone: d.contactPhone,
+        region: d.region,
+        address,
+        expectDate: d.expectDate,
+        expectSlot: d.expectSlot,
+        clothesDesc: d.clothesDesc.trim(),
+        estimatedWeight: Number(d.estimatedWeight) || 0,
+        clientRequestId: api.uuid(),
+      }
+      if (d.location) {
+        payload.latitude = d.location.latitude
+        payload.longitude = d.location.longitude
+      }
+
+      const res = await api.call('pickup', 'create', payload, {
+        loading: true,
+        loadingText: '提交预约中...',
+      })
+
+      this.setData({ submitting: false })
+      wx.showModal({
+        title: '预约成功',
+        content: `订单号：${res.orderNo}\n我们会在 ${d.expectDate} 上门取件，请保持手机畅通。`,
+        showCancel: false,
+        confirmText: '查看我的预约',
+        success: () => wx.switchTab({ url: '/pages/me/me' }),
+      })
+    } catch (e) {
+      this.setData({ submitting: false })
+    }
+  },
 })

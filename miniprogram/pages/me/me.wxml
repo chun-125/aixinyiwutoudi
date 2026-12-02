@@ -1,133 +1,127 @@
-<view class="container">
-  <!-- 用户头部 -->
-  <!-- 用户头部 - 使用 Button 触发授权 -->
-<button class="user-header-btn" 
-        open-type="getUserInfo" 
-        bindgetuserinfo="getUserProfile" 
-        plain>
-  <view class="user-header">
-    <image src="{{userInfo.avatarUrl || 'https://picsum.photos/id/64/200/200'}}" class="avatar" mode="aspectFill"/>
-    <view class="user-info">
-      <view class="nickname">{{userInfo.nickName || '点击头像登录'}}</view>
-      <view class="subtitle">ID: {{openidSuffix}}</view>
-    </view>
-  </view>
-</button>
+<view class="page">
 
-  <!-- 统计卡片 -->
-  <view class="stats-card">
-    <view class="stat-item">
-      <view class="big-num">{{totalPoints}}</view>
-      <view class="label">公益积分</view>
-    </view>
-    <view class="divider"></view>
-    <view class="stat-item">
-      <view class="big-num">{{deliverCount}}</view>
-      <view class="label">投递次数</view>
+  <!-- 用户信息 -->
+  <view class="profile">
+    <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+      <image wx:if="{{user.avatarUrl}}" class="avatar" src="{{user.avatarUrl}}" mode="aspectFill" />
+      <view wx:else class="avatar avatar-empty">👤</view>
+    </button>
+
+    <view class="profile-main">
+      <view wx:if="{{!editing}}" class="name-row">
+        <text class="nickname">{{user.nickName || '点击右侧编辑昵称'}}</text>
+        <text wx:if="{{role !== 'user'}}" class="role-badge">管理员</text>
+        <text class="edit-link" bindtap="toggleEdit">编辑</text>
+      </view>
+      <view wx:else class="name-edit">
+        <input class="nick-input" type="nickname" value="{{nickInput}}" placeholder="输入昵称" bindinput="onNickInput" maxlength="20" />
+        <text class="save-link" bindtap="saveNickname">保存</text>
+      </view>
+      <view class="subtitle">头像和昵称仅用于社区展示</view>
     </view>
   </view>
 
-  <!-- 记录导航栏 -->
-  <view class="record-tabs">
-    <view class="record-tab {{currentRecordTab === 0 ? 'active' : ''}}" bindtap="switchRecordTab" data-index="0">我的投递</view>
-    <view class="record-tab {{currentRecordTab === 1 ? 'active' : ''}}" bindtap="switchRecordTab" data-index="1">我的预约</view>
-    <view class="record-tab {{currentRecordTab === 2 ? 'active' : ''}}" bindtap="switchRecordTab" data-index="2">发现投递点</view>
+  <!-- 数据概览 -->
+  <view class="stats">
+    <view class="stat">
+      <view class="stat-num">{{stats.points}}</view>
+      <view class="stat-label">公益积分</view>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat">
+      <view class="stat-num pending">{{stats.pendingPoints}}</view>
+      <view class="stat-label">待发放</view>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat">
+      <view class="stat-num">{{stats.deliverCount}}</view>
+      <view class="stat-label">投递次数</view>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat">
+      <view class="stat-num">{{stats.pickupCount}}</view>
+      <view class="stat-label">上门预约</view>
+    </view>
   </view>
 
-  <!-- 记录内容区域 -->
-  <view class="record-content">
-
-    <!-- Tab 0: 我的投递记录 -->
-    <block wx:if="{{currentRecordTab === 0}}">
-      <view class="section">
-        <view class="section-header">
-          <text>我的投递记录</text>
-          <text class="count">共 {{deliverCount}} 条</text>
-        </view>
-
-        <view class="record-list">
-          <block wx:for="{{records}}" wx:key="_id" wx:for-index="idx" wx:if="{{idx < 3}}">
-            <view class="record-card">
-              <view class="record-main">
-                <view class="point-name">{{item.pointName || item.address || '未知投递点'}}</view>
-                <view class="time">{{item.deliverTime}}</view>
-              </view>
-              <view class="record-side">
-                <view class="points">+{{item.points || 10}} 分</view>
-              </view>
-            </view>
-          </block>
-        </view>
-
-        <button class="view-all-btn" bindtap="goToAllRecords" wx:if="{{deliverCount > 0}}">
-          查看全部 {{deliverCount}} 条记录 →
-        </button>
-
-        <view wx:if="{{deliverCount === 0}}" class="empty">暂无投递记录</view>
-      </view>
-    </block>
-
-    <!-- Tab 1: 我的预约记录 -->
-    <block wx:if="{{currentRecordTab === 1}}">
-      <view class="section">
-        <view class="section-header">
-          <text>我的预约记录</text>
-          <text class="count">共 {{pickupCount || 0}} 条</text>
-        </view>
-
-        <view class="record-list">
-          <block wx:for="{{pickupRecords}}" wx:key="_id" wx:for-index="idx" wx:if="{{idx < 3}}">
-            <view class="record-card">
-              <view class="record-main">
-                <view class="point-name">上门取件预约</view>
-                <view class="time">{{item.pickupTime}}　{{item.address}}</view>
-              </view>
-              <view class="record-side">
-                <view class="status {{item.status === '已完成' ? 'success' : 'pending'}}">{{item.status || '待取件'}}</view>
-              </view>
-            </view>
-          </block>
-        </view>
-
-        <view wx:if="{{pickupRecords.length === 0}}" class="empty">暂无预约记录</view>
-      </view>
-    </block>
-
-        <!-- Tab 2: 我上传的发现投递点 -->
-        <block wx:if="{{currentRecordTab === 2}}">
-      <view class="section">
-        <view class="section-header">
-          <text>我上传的投递点</text>
-          <text class="count">共 {{applyCount || 0}} 条</text>
-        </view>
-
-        <!-- 新增：刷新按钮 -->
-        <button class="refresh-btn" bindtap="loadMyApplyRecords" size="mini" type="primary" plain>🔄 刷新审核状态</button>
-
-        <view class="record-list">
-          <block wx:for="{{applyRecords}}" wx:key="_id" wx:for-index="idx" wx:if="{{idx < 3}}">
-            <view class="record-card">
-              <view class="record-main">
-                <view class="point-name">{{item.name || '新投递点'}}</view>
-                <view class="time">{{item.address}}</view>
-              </view>
-              <view class="record-side">
-                <view class="status {{(item.auditStatus || item.status) === '通过' ? 'success' : (item.auditStatus || item.status) === '已驳回' ? 'rejected' : 'pending'}}">
-                {{item.auditStatus || item.status || '待审核'}}
-                </view>
-              </view>
-            </view>
-          </block>
-        </view>
-
-        <view wx:if="{{applyRecords.length === 0}}" class="empty">暂无上传记录</view>
-      </view>
-    </block>
-
+  <!-- 快捷入口 -->
+  <view class="quick">
+    <view class="quick-item" bindtap="goMap">
+      <text class="quick-icon">📍</text>
+      <text>社区投递</text>
+    </view>
+    <view class="quick-item" bindtap="goPickup">
+      <text class="quick-icon">🚪</text>
+      <text>上门取件</text>
+    </view>
   </view>
 
-  <!-- 管理员入口（带登录验证） -->
-<view class="admin-entry" bindtap="showAdminLogin">
-  <text class="admin-text">🔑 登录管理员账号</text>
-</view>
+  <!-- 记录 Tab -->
+  <view class="tabs">
+    <view
+      wx:for="{{tabs}}"
+      wx:key="key"
+      class="tab {{currentTab === index ? 'active' : ''}}"
+      data-index="{{index}}"
+      bindtap="switchTab">{{item.label}}</view>
+  </view>
+
+  <view class="list">
+    <!-- 我的投递 -->
+    <block wx:if="{{currentTab === 0}}">
+      <view wx:if="{{lists.deliver.length === 0}}" class="empty">还没有投递记录，去附近点位看看吧</view>
+      <view wx:for="{{lists.deliver}}" wx:key="recordNo" class="record">
+        <view class="record-head">
+          <text class="record-title">{{item.pointName}}</text>
+          <text class="record-status {{item.status}}">{{item.statusLabel}}</text>
+        </view>
+        <view class="record-desc">{{item.itemsText}}</view>
+        <view class="record-foot">
+          <text class="record-time">{{item.timeText}}</text>
+          <text class="record-points" wx:if="{{item.status === 'verified'}}">+{{item.points}} 分</text>
+          <text class="record-pending" wx:elif="{{item.status === 'submitted'}}">预计 {{item.estimatedPoints || 0}} 分待发放</text>
+        </view>
+      </view>
+    </block>
+
+    <!-- 我的预约 -->
+    <block wx:elif="{{currentTab === 1}}">
+      <view wx:if="{{lists.pickup.length === 0}}" class="empty">还没有上门预约</view>
+      <view wx:for="{{lists.pickup}}" wx:key="orderNo" class="record">
+        <view class="record-head">
+          <text class="record-title">{{item.contactName}} · {{item.expectDate}} {{item.expectSlot}}</text>
+          <text class="record-status {{item.status}}">{{item.statusLabel}}</text>
+        </view>
+        <view class="record-desc">{{item.region[0]}}{{item.region[1]}} {{item.address}}</view>
+        <view class="record-foot">
+          <text class="record-time">{{item.timeText}}</text>
+          <text class="record-points" wx:if="{{item.points}}">+{{item.points}} 分</text>
+        </view>
+      </view>
+    </block>
+
+    <!-- 我上传的点位 -->
+    <block wx:else>
+      <view wx:if="{{lists.apply.length === 0}}" class="empty">还没有上传过点位</view>
+      <view wx:for="{{lists.apply}}" wx:key="_id" class="record" data-id="{{item.targetPointId}}" bindtap="goDetail">
+        <view class="record-head">
+          <text class="record-title">{{item.name || '点位申请'}}</text>
+          <text class="record-status {{item.status}}">{{item.statusLabel}}</text>
+        </view>
+        <view class="record-desc">{{item.address}}</view>
+        <view class="record-foot">
+          <text class="record-time">{{item.timeText}}</text>
+          <text wx:if="{{item.reviewComment}}" class="record-note">{{item.reviewComment}}</text>
+        </view>
+      </view>
+    </block>
+
+    <view wx:if="{{hasMoreNow}}" class="load-more" bindtap="loadMoreTap">加载更多</view>
+  </view>
+
+  <!-- 管理入口 -->
+  <view wx:if="{{isAdmin}}" class="admin-entry" bindtap="goAdmin">
+    🔑 进入管理后台
+  </view>
+
 </view>
