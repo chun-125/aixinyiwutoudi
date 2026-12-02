@@ -12,6 +12,7 @@ const modules = {
   review: require('./modules/review'),
   community: require('./modules/community'),
   admin: require('./modules/admin'),
+  system: require('./modules/system'),
 }
 
 /**

@@ -1,36 +1,41 @@
-<view class="container">
-  <!-- 成功动画区域 -->
-  <view class="success-area">
-    <view class="success-icon">🎉</view>
-    <view class="title">投递成功！</view>
-    <view class="subtitle">感谢您为公益贡献的一份力量 ❤️</view>
+<view class="page">
+
+  <view class="hero">
+    <view class="check">✓</view>
+    <view class="title">投递已登记</view>
+    <view class="subtitle">感谢你的爱心，衣物会送到需要它的人手里</view>
   </view>
 
-  <!-- 投递信息卡片 -->
-  <view class="info-card">
-    <view class="info-item">
-      <text class="label">投递点</text>
-      <text class="value">{{pointName}}</text>
+  <view class="card">
+    <view class="row">
+      <text class="row-label">投递点</text>
+      <text class="row-value">{{pointName}}</text>
     </view>
-    <view class="info-item">
-      <text class="label">投递时间</text>
-      <text class="value">{{deliverTime}}</text>
+    <view class="row">
+      <text class="row-label">衣物件数</text>
+      <text class="row-value">{{totalItems}} 件</text>
     </view>
-    <view class="info-item">
-      <text class="label">获得积分</text>
-      <text class="value highlight">+{{points}} 分</text>
+    <view class="row">
+      <text class="row-label">预计积分</text>
+      <text class="row-value points">{{estimatedPoints}} 分</text>
+    </view>
+    <view class="row" wx:if="{{recordNo}}">
+      <text class="row-label">投递单号</text>
+      <text class="row-value mono">{{recordNo}}</text>
     </view>
   </view>
 
-  <!-- 操作按钮 -->
-  <view class="btn-group">
-    <button class="share-btn" bindtap="onShare" >
-      🌟 分享给朋友，一起传递爱心
-    </button>
-    <button class="home-btn" bindtap="goHome">
-      返回首页
-    </button>
+  <view class="notice">
+    <view class="notice-title">接下来会发生什么</view>
+    <view class="notice-item">1. 工作人员会到该点位回收衣物并核验实际件数</view>
+    <view class="notice-item">2. 核验通过后，积分自动发放到账户（当前状态：待核验）</view>
+    <view class="notice-item">3. 可在「我的 - 我的投递」查看核验进度</view>
   </view>
 
-  <view class="footer">每一次投递，都是对世界的温暖传递</view>
+  <view class="actions">
+    <view class="btn primary" bindtap="goMyRecords">查看我的投递</view>
+    <view class="btn ghost" bindtap="goMap">继续投递</view>
+    <view class="btn text" bindtap="goHome">回到首页</view>
+  </view>
+
 </view>

@@ -1,102 +1,215 @@
+const api = require('../../../utils/api')
+const { CLOTH_CATEGORIES, POINT_STATUS } = require('../../../utils/constants')
+
 Page({
   data: {
-    point: {},
-    deliverCode: '',
-    categories: [
-      { id: 1, name: "上衣", value: "上衣", checked: false },
-      { id: 2, name: "裤子", value: "裤子", checked: false },
-      { id: 3, name: "外套", value: "外套", checked: false },
-      { id: 4, name: "其他", value: "其他", checked: false }
-    ],
-    canSubmit: true
+    pointId: '',
+    code: '',
+    point: null,
+    loading: true,
+    error: '',
+    canDeliver: false,
+    statusLabel: '',
+    statusColor: '',
+    categories: [],
+    totalItems: 0,
+    estimatedPoints: 0,
+    rules: { deliverBase: 10, deliverPerItem: 2, deliverMaxPerRecord: 60 },
+    submitting: false,
   },
 
-  onLoad(options) {
-    // 接收从详情页传过来的点位数据
-    const eventChannel = this.getOpenerEventChannel()
-    eventChannel.on('acceptDataFromOpenerPage', (data) => {
-      if (data.point) {
-        this.setData({ point: data.point })
+  onLoad(options = {}) {
+    const pointId = options.pointId || ''
+    const code = String(options.code || '').toUpperCase()
+
+    this.setData({
+      pointId,
+      code,
+      categories: CLOTH_CATEGORIES.map((c) => ({ value: c.value, label: c.label, count: 0 })),
+    })
+
+    this.loadRules()
+
+    if (code) {
+      this.verifyByCode(code)
+    } else if (pointId) {
+      this.loadPoint(pointId)
+    } else {
+      this.setData({ loading: false, error: '缺少点位信息，请从点位详情页进入' })
+    }
+  },
+
+  // 读取积分规则（服务端配置，前端只用于展示预估）
+  async loadRules() {
+    try {
+      const cfg = await api.call('system', 'publicConfig', { keys: ['points.rules'] }, { silent: true })
+      if (cfg && cfg['points.rules']) {
+        this.setData({ rules: { ...this.data.rules, ...cfg['points.rules'] } })
+        this.recalc()
       }
+    } catch (e) {
+      // 读不到就用默认规则展示
+    }
+  },
+
+  // 用投递码换点位
+  async verifyByCode(code) {
+    this.setData({ loading: true, error: '' })
+    try {
+      const p = await api.call('deliver', 'verifyCode', { code })
+      this.applyPoint({
+        _id: p.pointId,
+        name: p.name,
+        address: p.address,
+        communityName: p.communityName,
+        pointStatus: p.pointStatus,
+      })
+    } catch (e) {
+      this.setData({ loading: false, error: e.message || '投递码校验失败' })
+    }
+  },
+
+  // 直接从详情页带入
+  async loadPoint(pointId) {
+    this.setData({ loading: true, error: '' })
+    try {
+      const p = await api.call('point', 'detail', { pointId })
+      this.applyPoint(p)
+    } catch (e) {
+      this.setData({ loading: false, error: e.message || '点位加载失败' })
+    }
+  },
+
+  applyPoint(p) {
+    const status = POINT_STATUS[p.pointStatus] || {}
+    this.setData({
+      pointId: p._id,
+      point: p,
+      loading: false,
+      statusLabel: status.label || p.pointStatus,
+      statusColor: status.color || '#999999',
+      canDeliver: p.pointStatus === 'normal',
     })
   },
 
+  // ========== 投递码 ==========
+  onCodeInput(e) {
+    const code = String(e.detail.value || '')
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, '')
+      .slice(0, 8)
+    this.setData({ code })
+  },
+
+  confirmCode() {
+    const code = this.data.code.trim()
+    if (!code) {
+      wx.showToast({ title: '请输入投递码', icon: 'none' })
+      return
+    }
+    this.verifyByCode(code)
+  },
+
+  // 扫普通二维码/条形码，取出其中的 6 位码
   scanCode() {
     wx.scanCode({
+      onlyFromCamera: false,
       success: (res) => {
-        this.setData({ deliverCode: res.result })
-        wx.showToast({ title: '扫码成功', icon: 'success' })
+        const text = String(res.result || '')
+        const matched = text.toUpperCase().match(/[A-Z0-9]{6,8}/g)
+        const code = matched ? matched[matched.length - 1] : ''
+        if (!code) {
+          wx.showToast({ title: '没识别到投递码', icon: 'none' })
+          return
+        }
+        this.setData({ code })
+        this.verifyByCode(code)
       },
-      fail: () => {
-        wx.showToast({ title: '扫码取消或失败', icon: 'none' })
-      }
+      fail: () => {},
     })
   },
 
-  onCodeInput(e) {
-    this.setData({ deliverCode: e.detail.value })
+  // ========== 衣物分类与件数 ==========
+  changeCount(e) {
+    const index = Number(e.currentTarget.dataset.index)
+    const delta = Number(e.currentTarget.dataset.delta)
+    const categories = this.data.categories.slice()
+    const item = categories[index]
+    if (!item) return
+
+    const next = (item.count || 0) + delta
+    if (next < 0) return
+    if (next > 20) {
+      wx.showToast({ title: '单类最多 20 件', icon: 'none' })
+      return
+    }
+    item.count = next
+    this.setData({ categories })
+    this.recalc()
   },
 
-  onCategoryChange(e) {
-    // 简单处理，实际可记录选中的分类
-    console.log('选中分类：', e.detail.value)
+  recalc() {
+    const totalItems = this.data.categories.reduce((s, c) => s + (c.count || 0), 0)
+    const { deliverBase, deliverPerItem, deliverMaxPerRecord } = this.data.rules
+    const estimatedPoints = totalItems
+      ? Math.min(deliverBase + deliverPerItem * totalItems, deliverMaxPerRecord)
+      : 0
+    this.setData({ totalItems, estimatedPoints })
   },
 
-  submitDeliver() {
-    if (!this.data.point || !this.data.point._id) {
-      wx.showToast({ title: '点位信息错误', icon: 'none' })
+  // ========== 提交 ==========
+  async submit() {
+    if (this.data.submitting) return
+    if (!this.data.pointId) {
+      wx.showToast({ title: '请先确认投递点', icon: 'none' })
+      return
+    }
+    if (!this.data.canDeliver) {
+      wx.showToast({ title: '该点位当前不可投递', icon: 'none' })
+      return
+    }
+    if (this.data.totalItems === 0) {
+      wx.showToast({ title: '请至少选择一类衣物并填写件数', icon: 'none' })
       return
     }
 
-    wx.showLoading({ title: '提交投递记录...' })
+    const items = this.data.categories
+      .filter((c) => c.count > 0)
+      .map((c) => ({ category: c.value, count: c.count }))
 
-    const db = wx.cloud.database()
-    const now = new Date()
+    this.setData({ submitting: true })
+    try {
+      const res = await api.call(
+        'deliver',
+        'submit',
+        {
+          pointId: this.data.pointId,
+          code: this.data.code || undefined,
+          items,
+          clientRequestId: api.uuid(),
+        },
+        { loading: true, loadingText: '提交中...' }
+      )
 
-    db.collection('deliver_records').add({
-      data: {
-        pointId: this.data.point._id,
-        pointName: this.data.point.name,
-        address: this.data.point.address,
-        userId: '',                    // 后面会改成真实 openid
-        deliverTime: db.serverDate(),  // 使用服务器时间
-        categories: this.data.categories.filter(c => c.checked).map(c => c.name),
-        deliverCode: this.data.deliverCode || '手动投递',
-        points: 10,                    // 每次投递奖励10积分
-        status: '已投递',
-        createTime: now
-      },
-      success: (res) => {
-        wx.hideLoading()
+      wx.redirectTo({
+        url:
+          `/pages/community/success/success?recordNo=${res.recordNo}` +
+          `&pointName=${encodeURIComponent((this.data.point && this.data.point.name) || '')}` +
+          `&estimatedPoints=${res.estimatedPoints || 0}` +
+          `&totalItems=${this.data.totalItems}`,
+      })
+    } catch (e) {
+      // api 层已提示，这里恢复按钮
+      this.setData({ submitting: false })
+    }
+  },
 
-        const successData = {
-          pointName: this.data.point ? this.data.point.name : '未知投递点',
-          deliverTime: new Date().toLocaleString('zh-CN'),
-          points: 10
-        }
+  retry() {
+    if (this.data.code) this.verifyByCode(this.data.code)
+    else if (this.data.pointId) this.loadPoint(this.data.pointId)
+  },
 
-        wx.navigateTo({
-          url: '/pages/community/success/success',
-          success: (res2) => {
-            // 通过 eventChannel 传递数据
-            res2.eventChannel.emit('acceptSuccessData', successData)
-          },
-          fail: (err) => {
-            console.error('跳转失败', err)
-            wx.showToast({ title: '跳转失败，请重试', icon: 'none' })
-            
-            // 失败时回退到首页
-            setTimeout(() => {
-              wx.reLaunch({ url: '/pages/index/index' })
-            }, 1500)
-          }
-        })
-      },
-      fail: (err) => {
-        wx.hideLoading()
-        console.error('保存失败', err)
-        wx.showToast({ title: '提交失败，请重试', icon: 'none' })
-      }
-    })
+  goBack() {
+    wx.navigateBack({ fail: () => wx.reLaunch({ url: '/pages/index/index' }) })
   },
 })

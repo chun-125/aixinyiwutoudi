@@ -1,36 +1,84 @@
-<view class="container">
-  <view class="point-info">
-    <text class="label">投递点：</text>
-    <text class="value">{{point.name}}</text>
+<view class="page">
+
+  <view wx:if="{{loading}}" class="state">
+    <view class="state-desc">正在确认投递点…</view>
   </view>
 
-  <!-- 扫码区域 -->
-  <view class="scan-box" bindtap="scanCode">
-    <view class="scan-icon">📷</view>
-    <view class="scan-text">点击扫码投递</view>
-    <view class="scan-subtext">或手动输入投递码</view>
+  <view wx:elif="{{error}}" class="state">
+    <view class="state-title">无法投递</view>
+    <view class="state-desc">{{error}}</view>
+    <view class="state-btn" bindtap="retry">重试</view>
+    <view class="state-btn ghost" bindtap="goBack">返回</view>
   </view>
 
-  <!-- 手动输入 -->
-  <view class="input-group">
-    <input placeholder="手动输入投递码（可选）" bindinput="onCodeInput" value="{{deliverCode}}" />
-  </view>
+  <block wx:else>
 
-  <!-- 衣物分类（简单版） -->
-  <view class="category-title">衣物类型（可选）</view>
-  <view class="category-list">
-    <checkbox-group bindchange="onCategoryChange">
-      <label class="category-item" wx:for="{{categories}}" wx:key="id">
-        <checkbox value="{{item.value}}" checked="{{item.checked}}" /> {{item.name}}
-      </label>
-    </checkbox-group>
-  </view>
+    <!-- 投递点 -->
+    <view class="card point-card">
+      <view class="point-head">
+        <text class="point-name">{{point.name}}</text>
+        <text class="status-tag" style="color: {{statusColor}}; border-color: {{statusColor}};">{{statusLabel}}</text>
+      </view>
+      <view class="point-address">{{point.address}}</view>
+      <view wx:if="{{!canDeliver}}" class="warn">
+        该点位当前{{statusLabel}}，无法投递，请换一个点位或稍后再来
+      </view>
+    </view>
 
-  <button class="submit-btn" bindtap="submitDeliver" disabled="{{!canSubmit}}">
-    确认投递
-  </button>
+    <!-- 投递码 -->
+    <view class="card">
+      <view class="card-title">投递码</view>
+      <view class="code-row">
+        <input
+          class="code-input"
+          type="text"
+          maxlength="8"
+          placeholder="输入点位上的 6 位码（可选）"
+          value="{{code}}"
+          bindinput="onCodeInput" />
+        <view class="code-btn" bindtap="scanCode">扫码</view>
+        <view class="code-btn primary" bindtap="confirmCode">确认</view>
+      </view>
+      <view class="hint">码贴在回收箱上；扫小程序码会直接进入本页，无需手输</view>
+    </view>
 
-  <view class="tips">
-    投递后可获得公益积分，感谢您的爱心！
-  </view>
+    <!-- 衣物分类 -->
+    <view class="card">
+      <view class="card-title">衣物类型与件数</view>
+      <view class="cat-list">
+        <view wx:for="{{categories}}" wx:key="value" class="cat-item">
+          <text class="cat-label">{{item.label}}</text>
+          <view class="stepper">
+            <view class="step-btn {{item.count > 0 ? '' : 'disabled'}}" data-index="{{index}}" data-delta="-1" bindtap="changeCount">−</view>
+            <text class="step-num">{{item.count}}</text>
+            <view class="step-btn" data-index="{{index}}" data-delta="1" bindtap="changeCount">＋</view>
+          </view>
+        </view>
+      </view>
+      <view class="hint">只填数量，不确定的可粗略估算；工作人员核验时会按实际件数结算</view>
+    </view>
+
+    <!-- 结算预览 -->
+    <view class="card summary">
+      <view class="summary-row">
+        <text>合计件数</text>
+        <text class="summary-value">{{totalItems}} 件</text>
+      </view>
+      <view class="summary-row">
+        <text>预计积分</text>
+        <text class="summary-points">{{estimatedPoints}} 分</text>
+      </view>
+      <view class="hint">按「保底 {{rules.deliverBase}} 分 + 每件 {{rules.deliverPerItem}} 分、单次封顶 {{rules.deliverMaxPerRecord}} 分」估算，<text class="strong">核验回收后到账</text></view>
+    </view>
+
+    <view class="submit-btn {{(canDeliver && totalItems > 0 && !submitting) ? '' : 'disabled'}}" bindtap="submit">
+      {{submitting ? '提交中…' : (canDeliver ? '确认投递' : '暂不可投递')}}
+    </view>
+
+    <view class="foot-note">
+      提交后可在「我的 - 我的投递」查看核验进度；积分在工作人员回收并核验后发放
+    </view>
+
+  </block>
+
 </view>
