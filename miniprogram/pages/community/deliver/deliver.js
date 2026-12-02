@@ -309,6 +309,11 @@ Page({
     } catch (e) {
       wx.hideLoading()
       this.setData({ submitting: false })
+      // 超时但服务端可能已建单：引导到"我的投递"确认
+      if (e && e.code === 50401) {
+        wx.showToast({ title: '网络较慢，请到“我的投递”查看', icon: 'none', duration: 2000 })
+        setTimeout(() => wx.switchTab({ url: '/pages/me/me' }), 1200)
+      }
     }
   },
 

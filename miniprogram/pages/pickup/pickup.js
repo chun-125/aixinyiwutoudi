@@ -139,18 +139,24 @@ Page({
 
       this.setData({ submitting: false })
 
-      // 部分基础库在 hideLoading 后立刻 showModal 会被吞掉，延后一点再弹
+      // 不依赖弹窗：先 toast，再跳转，失败则兜底 reLaunch
+      wx.showToast({ title: '预约成功', icon: 'success', duration: 1200 })
       setTimeout(() => {
-        wx.showModal({
-          title: '预约成功',
-          content: `订单号：${res.orderNo}\n我们会在 ${d.expectDate} 上门取件，请保持手机畅通。`,
-          showCancel: false,
-          confirmText: '查看我的预约',
-          success: () => wx.switchTab({ url: '/pages/me/me' }),
+        wx.switchTab({
+          url: '/pages/me/me',
+          fail: (err) => {
+            console.error('[pickup] switchTab 失败', err)
+            wx.reLaunch({ url: '/pages/me/me' })
+          },
         })
-      }, 200)
+      }, 900)
     } catch (e) {
       this.setData({ submitting: false })
+      // 超时但服务端可能已建单：同样跳到"我的预约"，让用户自己确认
+      if (e && e.code === 50401) {
+        wx.showToast({ title: '网络较慢，请到“我的预约”查看', icon: 'none', duration: 2000 })
+        setTimeout(() => wx.switchTab({ url: '/pages/me/me' }), 1200)
+      }
     }
   },
 })
