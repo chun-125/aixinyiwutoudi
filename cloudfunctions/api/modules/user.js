@@ -27,6 +27,34 @@ async function grantBootstrapAdmin(ctx, user) {
 }
 
 /**
+ * 兜底：系统里一个管理员都没有时，把当前登录用户提升为运营
+ * 受 system_configs['bootstrap.firstUserAdmin'] 开关控制，上线前可关闭
+ */
+async function maybePromoteFirstUser(ctx, user) {
+  if (!user || user.role === USER_ROLE.OPERATOR) return user
+  try {
+    const cfg = await ctx.db
+      .collection('system_configs')
+      .where({ key: 'bootstrap.firstUserAdmin' })
+      .limit(1)
+      .get()
+    const enabled = !!(cfg.data[0] && cfg.data[0].value === true)
+    if (!enabled) return user
+
+    const admins = await ctx.db.collection('users').where({ role: USER_ROLE.OPERATOR }).count()
+    if (admins.total > 0) return user
+
+    await ctx.db
+      .collection('users')
+      .where({ _openid: ctx.openid })
+      .update({ data: { role: USER_ROLE.OPERATOR, updatedAt: ctx.db.serverDate() } })
+    return { ...user, role: USER_ROLE.OPERATOR }
+  } catch (e) {
+    return user
+  }
+}
+
+/**
  * 登录：首次自动建用户；顺带完成数据库初始化
  */
 async function login(ctx, payload = {}) {
@@ -64,6 +92,7 @@ async function login(ctx, payload = {}) {
   }
 
   user = await grantBootstrapAdmin(ctx, user)
+  user = await maybePromoteFirstUser(ctx, user)
 
   return {
     openid: ctx.openid,
@@ -74,6 +103,11 @@ async function login(ctx, payload = {}) {
     deliverCount: user.deliverCount || 0,
     pickupCount: user.pickupCount || 0,
     isNew: !!(boot && boot.initialized),
+    debug: {
+      whitelisted: ADMIN_OPENIDS.includes(ctx.openid),
+      openidTail: ctx.openid ? ctx.openid.slice(-6) : '',
+      initialized: boot ? boot.initialized : null,
+    },
   }
 }
 

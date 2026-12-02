@@ -32,6 +32,7 @@ App({
         this.globalData.openid = user.openid
         this.globalData.role = user.role
         console.log('✅ 登录成功，角色：', user.role)
+        console.log('🔎 登录诊断：', JSON.stringify(user.debug || {}))
         if (user.isNew) console.log('🎉 数据库已自动初始化')
         return user
       })

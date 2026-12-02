@@ -74,6 +74,12 @@ const SEED_CONFIGS = [
     description: '社区模块开关',
     value: true,
   },
+  {
+    key: 'bootstrap.firstUserAdmin',
+    group: 'system',
+    description: '当系统里还没有管理员时，自动把第一个登录的用户设为运营（单机开发期用，上线前可置为 false）',
+    value: true,
+  },
 ]
 
 // 种子点位（贵阳），lng/lat 分别对应 Geo.Point(经度, 纬度)
