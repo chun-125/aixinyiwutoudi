@@ -1,0 +1,185 @@
+const { ADMIN_OPENIDS } = require('../config')
+const { findUser, requireUser } = require('../common/auth')
+const { ensureInit } = require('../common/db')
+const { USER_ROLE, USER_STATUS } = require('../common/enums')
+const { badRequest } = require('../common/errors')
+
+// 每个云函数实例只做一次初始化检查
+let _ready = false
+
+async function bootstrap(ctx) {
+  if (_ready) return null
+  const res = await ensureInit(ctx)
+  _ready = true
+  return res
+}
+
+async function grantBootstrapAdmin(ctx, user) {
+  if (!user) return user
+  if (!ADMIN_OPENIDS.includes(ctx.openid)) return user
+  if (user.role === USER_ROLE.OPERATOR) return user
+  await ctx.db
+    .collection('users')
+    .doc(user._id)
+    .update({ data: { role: USER_ROLE.OPERATOR, updatedAt: ctx.db.serverDate() } })
+  return { ...user, role: USER_ROLE.OPERATOR }
+}
+
+/**
+ * 登录：首次自动建用户；顺带完成数据库初始化
+ */
+async function login(ctx, payload = {}) {
+  if (!ctx.openid) throw badRequest('未获取到微信身份')
+  const boot = await bootstrap(ctx)
+
+  let user = await findUser(ctx, ctx.openid)
+  if (!user) {
+    const now = ctx.db.serverDate()
+    const res = await ctx.db.collection('users').add({
+      data: {
+        _openid: ctx.openid,
+        nickName: payload.nickName || '微信用户',
+        avatarUrl: payload.avatarUrl || '',
+        phone: '',
+        role: USER_ROLE.USER,
+        status: USER_STATUS.ACTIVE,
+        points: 0,
+        deliverCount: 0,
+        pickupCount: 0,
+        subscribe: {},
+        createdAt: now,
+        updatedAt: now,
+        lastLoginAt: now,
+        deleted: false,
+      },
+    })
+    user = await findUser(ctx, ctx.openid)
+    user = user || { _id: res._id, role: USER_ROLE.USER, points: 0, deliverCount: 0 }
+  } else {
+    await ctx.db
+      .collection('users')
+      .doc(user._id)
+      .update({ data: { lastLoginAt: ctx.db.serverDate() } })
+  }
+
+  user = await grantBootstrapAdmin(ctx, user)
+
+  return {
+    openid: ctx.openid,
+    role: user.role,
+    nickName: user.nickName || '微信用户',
+    avatarUrl: user.avatarUrl || '',
+    points: user.points || 0,
+    deliverCount: user.deliverCount || 0,
+    pickupCount: user.pickupCount || 0,
+    isNew: !!(boot && boot.initialized),
+  }
+}
+
+async function getProfile(ctx) {
+  const user = await requireUser(ctx)
+  return {
+    openid: ctx.openid,
+    role: user.role,
+    nickName: user.nickName || '',
+    avatarUrl: user.avatarUrl || '',
+    phone: user.phone || '',
+    points: user.points || 0,
+    deliverCount: user.deliverCount || 0,
+    pickupCount: user.pickupCount || 0,
+  }
+}
+
+async function updateProfile(ctx, payload = {}) {
+  const user = await requireUser(ctx)
+  const data = { updatedAt: ctx.db.serverDate() }
+
+  if (typeof payload.nickName === 'string') {
+    const nickName = payload.nickName.trim()
+    if (!nickName || nickName.length > 20) throw badRequest('昵称需为 1-20 个字符')
+    data.nickName = nickName
+  }
+  if (typeof payload.avatarUrl === 'string') data.avatarUrl = payload.avatarUrl.trim()
+  if (typeof payload.phone === 'string') {
+    const phone = payload.phone.trim()
+    if (phone && !/^1[3-9]\d{9}$/.test(phone)) throw badRequest('手机号格式不正确')
+    data.phone = phone
+  }
+
+  await ctx.db.collection('users').doc(user._id).update({ data })
+  return { ok: true }
+}
+
+async function getStats(ctx) {
+  const user = await requireUser(ctx)
+  const db = ctx.db
+
+  const monthStart = new Date()
+  monthStart.setDate(1)
+  monthStart.setHours(0, 0, 0, 0)
+
+  let pointsThisMonth = 0
+  try {
+    const logs = await db
+      .collection('points_log')
+      .where({ userId: ctx.openid, createdAt: db.command.gte(monthStart) })
+      .limit(100)
+      .get()
+    pointsThisMonth = logs.data.reduce((sum, l) => sum + (l.change || 0), 0)
+  } catch (e) {
+    pointsThisMonth = 0
+  }
+
+  const [deliverCount, pickupCount] = await Promise.all([
+    db.collection('deliver_records').where({ _openid: ctx.openid }).count(),
+    db.collection('pickup_orders').where({ _openid: ctx.openid }).count(),
+  ])
+
+  // 待发放积分（已提交但未核验）
+  let pendingPoints = 0
+  try {
+    const pend = await db
+      .collection('deliver_records')
+      .where({ _openid: ctx.openid, status: 'submitted' })
+      .limit(100)
+      .get()
+    pendingPoints = pend.data.reduce((s, r) => s + (r.totalItems || 0) * 2 + 10, 0)
+  } catch (e) {
+    pendingPoints = 0
+  }
+
+  return {
+    points: user.points || 0,
+    pointsThisMonth,
+    pendingPoints,
+    deliverCount: deliverCount.total,
+    pickupCount: pickupCount.total,
+  }
+}
+
+async function listPointsLog(ctx, payload = {}) {
+  const user = await requireUser(ctx)
+  const pageSize = Math.min(Number(payload.pageSize) || 20, 50)
+  const skip = Math.max(Number(payload.page) || 0, 0) * pageSize
+
+  const res = await ctx.db
+    .collection('points_log')
+    .where({ userId: ctx.openid })
+    .orderBy('createdAt', 'desc')
+    .skip(skip)
+    .limit(pageSize)
+    .get()
+
+  return {
+    list: res.data.map((l) => ({
+      change: l.change,
+      balanceAfter: l.balanceAfter,
+      reason: l.reason,
+      remark: l.remark || '',
+      createdAt: l.createdAt,
+    })),
+    hasMore: res.data.length === pageSize,
+  }
+}
+
+module.exports = { login, getProfile, updateProfile, getStats, listPointsLog }

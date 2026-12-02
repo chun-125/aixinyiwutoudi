@@ -1,37 +1,52 @@
+const api = require('./utils/api')
+
 App({
   globalData: {
-    openid: null
+    openid: null,
+    user: null,
+    role: 'user',
   },
 
   onLaunch() {
-    // 关键：先初始化云开发
     if (!wx.cloud) {
       console.error('请使用 2.2.3 或以上的基础库以使用云能力')
-    } else {
-      wx.cloud.init({
-        env: 'cloud1-0gjs36z49a1ec9c4',   // ←←← 这里很重要！
-        traceUser: true,
-      })
+      return
     }
 
-    // 延迟获取 openid
-    setTimeout(() => {
-      this.getOpenid()
-    }, 1000)
+    wx.cloud.init({
+      env: 'cloud1-0gjs36z49a1ec9c4',
+      traceUser: true,
+    })
+
+    // 登录（首次进入会自动建用户 + 初始化数据库）
+    this.login()
   },
 
-  getOpenid() {
-    wx.cloud.callFunction({
-      name: 'login',
-      success: res => {
-        if (res.result && res.result.openid) {
-          this.globalData.openid = res.result.openid
-          console.log('✅ openid 获取成功:', res.result.openid)
-        }
-      },
-      fail: err => {
-        console.warn('openid 获取失败（不影响地图显示）', err)
-      }
-    })
-  }
+  login() {
+    if (this._loginPromise) return this._loginPromise
+
+    this._loginPromise = api
+      .call('user', 'login', {}, { silent: true })
+      .then((user) => {
+        this.globalData.user = user
+        this.globalData.openid = user.openid
+        this.globalData.role = user.role
+        console.log('✅ 登录成功，角色：', user.role)
+        if (user.isNew) console.log('🎉 数据库已自动初始化')
+        return user
+      })
+      .catch((err) => {
+        console.warn('⚠️ 登录失败：', err)
+        this._loginPromise = null
+        throw err
+      })
+
+    return this._loginPromise
+  },
+
+  // 页面里等待登录完成
+  ready() {
+    if (this.globalData.user) return Promise.resolve(this.globalData.user)
+    return this.login().catch(() => null)
+  },
 })
