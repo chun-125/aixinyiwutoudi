@@ -137,21 +137,21 @@ async function seedPoints(ctx) {
   return n
 }
 
-// 把配置里的引导管理员角色补上（只升不降，不覆盖已有 role）
+// 把配置里的引导管理员角色补上（只升不降，不覆盖其他角色）
 async function ensureAdmins(ctx) {
   const result = []
   for (const openid of ADMIN_OPENIDS) {
     try {
-      const res = await ctx.db.collection('users').where({ _openid: openid }).limit(1).get()
-      const user = res.data[0]
-      if (!user) {
+      const res = await ctx.db.collection('users').where({ _openid: openid }).limit(5).get()
+      if (!res.data.length) {
         result.push({ openid, action: 'pending' }) // 该用户还没登录过，等他第一次进入
         continue
       }
-      if (user.role !== USER_ROLE.OPERATOR) {
+      const hasAdmin = res.data.some((u) => u.role === USER_ROLE.OPERATOR && u.deleted !== true)
+      if (!hasAdmin) {
         await ctx.db
           .collection('users')
-          .doc(user._id)
+          .where({ _openid: openid })
           .update({ data: { role: USER_ROLE.OPERATOR, updatedAt: ctx.db.serverDate() } })
         result.push({ openid, action: 'granted' })
       } else {
@@ -164,25 +164,72 @@ async function ensureAdmins(ctx) {
   return result
 }
 
+// 修复历史脏数据：补 deleted/role/createdAt，合并同一 openid 的重复记录
+async function normalizeUsers(ctx) {
+  const result = { patched: 0, deduped: 0 }
+  let res
+  try {
+    res = await ctx.db.collection('users').limit(100).get()
+  } catch (e) {
+    return result
+  }
+
+  const users = res.data || []
+  const score = (u) => (u.lastLoginAt ? new Date(u.lastLoginAt).getTime() : 0)
+
+  // 同一 openid 保留"最近登录"的那条
+  const keeper = {}
+  for (const u of users) {
+    if (!u._openid) continue
+    const cur = keeper[u._openid]
+    if (!cur || score(u) > score(cur)) keeper[u._openid] = u
+  }
+
+  for (const u of users) {
+    const patch = {}
+    if (u.deleted === undefined) patch.deleted = false
+    if (!u.role) patch.role = USER_ROLE.USER
+    if (!u.createdAt) patch.createdAt = u.createTime || new Date()
+
+    if (u._openid && keeper[u._openid] && keeper[u._openid]._id !== u._id && u.deleted !== true) {
+      patch.deleted = true
+      result.deduped++
+    }
+
+    if (Object.keys(patch).length) {
+      try {
+        await ctx.db.collection('users').doc(u._id).update({ data: patch })
+        result.patched++
+      } catch (e) {
+        // 单条失败不影响整体
+      }
+    }
+  }
+
+  return result
+}
+
 /**
  * 幂等初始化：建集合 → 种子配置 → 种子点位 → 标记已初始化
  * 重复调用安全；force=true 时重新补种子（仍不覆盖已有 key/点位）
  */
 async function ensureInit(ctx, { force = false } = {}) {
-  // 先判断是否已初始化：已初始化时只补管理员角色，避免每次冷启动都尝试建集合
+  // 先判断是否已初始化：已初始化时只做数据修复与管理员补齐，避免每次冷启动都尝试建集合
   const initialized = await isInitialized(ctx)
   if (initialized && !force) {
+    const normalized = await normalizeUsers(ctx)
     const admins = await ensureAdmins(ctx)
-    return { created: [], initialized: false, admins }
+    return { created: [], initialized: false, normalized, admins }
   }
 
   const created = await ensureCollections(ctx)
   await seedConfigs(ctx)
   const seededPoints = await seedPoints(ctx)
   await setConfig(ctx, 'db.initialized', { at: Date.now() }, 'system', '数据库初始化标记')
+  const normalized = await normalizeUsers(ctx)
   const admins = await ensureAdmins(ctx)
 
-  return { created, initialized: true, seededPoints, admins }
+  return { created, initialized: true, seededPoints, normalized, admins }
 }
 
 module.exports = {
@@ -191,6 +238,7 @@ module.exports = {
   isInitialized,
   setConfig,
   ensureAdmins,
+  normalizeUsers,
   nextPointCode,
   randomCode,
 }

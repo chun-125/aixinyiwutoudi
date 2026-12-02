@@ -18,9 +18,10 @@ async function grantBootstrapAdmin(ctx, user) {
   if (!user) return user
   if (!ADMIN_OPENIDS.includes(ctx.openid)) return user
   if (user.role === USER_ROLE.OPERATOR) return user
+  // 按 openid 批量更新，兼容历史重复记录
   await ctx.db
     .collection('users')
-    .doc(user._id)
+    .where({ _openid: ctx.openid })
     .update({ data: { role: USER_ROLE.OPERATOR, updatedAt: ctx.db.serverDate() } })
   return { ...user, role: USER_ROLE.OPERATOR }
 }

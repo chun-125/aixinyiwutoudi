@@ -2,13 +2,21 @@ const { unauthenticated, forbidden } = require('./errors')
 const { USER_STATUS, ADMIN_ROLES } = require('./enums')
 
 // 按 openid 查用户
+// 注意：老数据可能没有 deleted 字段，因此不能直接 where({ deleted: false })，
+// 否则会查不到旧记录并重复创建用户
 async function findUser(ctx, openid) {
-  const res = await ctx.db
-    .collection('users')
-    .where({ _openid: openid || ctx.openid, deleted: false })
-    .limit(1)
-    .get()
-  return res.data[0] || null
+  const target = openid || ctx.openid
+  const res = await ctx.db.collection('users').where({ _openid: target }).limit(5).get()
+  if (!res.data.length) return null
+  const active = res.data.filter((u) => u.deleted !== true)
+  if (!active.length) return res.data[0]
+  // 有多条时取最近登录的那条
+  active.sort((a, b) => {
+    const ta = a.lastLoginAt ? new Date(a.lastLoginAt).getTime() : 0
+    const tb = b.lastLoginAt ? new Date(b.lastLoginAt).getTime() : 0
+    return tb - ta
+  })
+  return active[0]
 }
 
 // 要求已登录且用户存在
