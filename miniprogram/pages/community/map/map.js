@@ -1,6 +1,6 @@
-const api = require('../../utils/api')
-const { formatDistance } = require('../../utils/format')
-const { POINT_STATUS } = require('../../utils/constants')
+const api = require('../../../utils/api')
+const { formatDistance } = require('../../../utils/format')
+const { POINT_STATUS } = require('../../../utils/constants')
 
 // 默认坐标：贵阳（定位失败时兜底）
 const DEFAULT_LAT = 26.65
