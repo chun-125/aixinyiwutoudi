@@ -169,13 +169,14 @@ async function ensureAdmins(ctx) {
  * 重复调用安全；force=true 时重新补种子（仍不覆盖已有 key/点位）
  */
 async function ensureInit(ctx, { force = false } = {}) {
-  const created = await ensureCollections(ctx)
+  // 先判断是否已初始化：已初始化时只补管理员角色，避免每次冷启动都尝试建集合
   const initialized = await isInitialized(ctx)
   if (initialized && !force) {
     const admins = await ensureAdmins(ctx)
-    return { created, initialized: false, admins }
+    return { created: [], initialized: false, admins }
   }
 
+  const created = await ensureCollections(ctx)
   await seedConfigs(ctx)
   const seededPoints = await seedPoints(ctx)
   await setConfig(ctx, 'db.initialized', { at: Date.now() }, 'system', '数据库初始化标记')
