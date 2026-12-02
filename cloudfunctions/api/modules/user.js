@@ -1,6 +1,6 @@
 const { ADMIN_OPENIDS } = require('../config')
 const { findUser, requireUser } = require('../common/auth')
-const { ensureInit } = require('../common/db')
+const { ensureInit, appendAdminOpenid } = require('../common/db')
 const { USER_ROLE, USER_STATUS } = require('../common/enums')
 const { badRequest } = require('../common/errors')
 
@@ -49,6 +49,9 @@ async function maybePromoteFirstUser(ctx, user) {
       .collection('users')
       .where({ _openid: ctx.openid })
       .update({ data: { role: USER_ROLE.OPERATOR, updatedAt: ctx.db.serverDate() } })
+
+    // 顺手把他写进管理员名单，下次不再依赖"首个用户"兜底
+    await appendAdminOpenid(ctx, ctx.openid)
     return { ...user, role: USER_ROLE.OPERATOR }
   } catch (e) {
     return user

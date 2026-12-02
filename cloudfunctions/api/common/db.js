@@ -1,4 +1,4 @@
-const { COLLECTIONS, SEED_CONFIGS, SEED_POINTS, ADMIN_OPENIDS } = require('../config')
+﻿const { COLLECTIONS, SEED_CONFIGS, SEED_POINTS, ADMIN_OPENIDS } = require('../config')
 const { USER_ROLE } = require('./enums')
 
 // 投递码字符集：去掉容易混淆的 0/O/1/I
@@ -137,10 +137,54 @@ async function seedPoints(ctx) {
   return n
 }
 
+// 管理员名单：优先读配置（可在控制台维护），缺失时用代码里的初始名单
+async function getAdminOpenids(ctx) {
+  try {
+    const res = await ctx.db.collection('system_configs').where({ key: 'admin.openids' }).limit(1).get()
+    const list = res.data[0] && res.data[0].value
+    if (Array.isArray(list) && list.length) return list
+  } catch (e) {
+    // 读不到就用兜底
+  }
+  return ADMIN_OPENIDS
+}
+
+// 把某个 openid 追加进管理员名单（自动去重）
+async function appendAdminOpenid(ctx, openid) {
+  if (!openid) return
+  try {
+    const res = await ctx.db.collection('system_configs').where({ key: 'admin.openids' }).limit(1).get()
+    const doc = res.data[0]
+    const list = (doc && Array.isArray(doc.value)) ? doc.value.slice() : ADMIN_OPENIDS.slice()
+    if (list.includes(openid)) return
+    list.push(openid)
+    if (doc) {
+      await ctx.db
+        .collection('system_configs')
+        .doc(doc._id)
+        .update({ data: { value: list, updatedAt: ctx.db.serverDate() } })
+    } else {
+      await ctx.db.collection('system_configs').add({
+        data: {
+          key: 'admin.openids',
+          value: list,
+          group: 'system',
+          description: '管理员 openid 名单',
+          createdAt: ctx.db.serverDate(),
+          updatedAt: ctx.db.serverDate(),
+        },
+      })
+    }
+  } catch (e) {
+    // 失败不影响主流程
+  }
+}
+
 // 把配置里的引导管理员角色补上（只升不降，不覆盖其他角色）
 async function ensureAdmins(ctx) {
   const result = []
-  for (const openid of ADMIN_OPENIDS) {
+  const openids = await getAdminOpenids(ctx)
+  for (const openid of openids) {
     try {
       const res = await ctx.db.collection('users').where({ _openid: openid }).limit(5).get()
       if (!res.data.length) {
@@ -240,6 +284,8 @@ module.exports = {
   isInitialized,
   setConfig,
   ensureAdmins,
+  getAdminOpenids,
+  appendAdminOpenid,
   normalizeUsers,
   nextPointCode,
   randomCode,

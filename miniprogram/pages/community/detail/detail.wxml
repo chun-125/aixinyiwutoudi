@@ -1,30 +1,86 @@
-<view class="container">
-  <!-- 点位照片（先用占位，后续可上传） -->
-  <view class="image-box">
-    <image src="https://picsum.photos/800/400" mode="aspectFill" class="point-image"/>
+<view class="page">
+
+  <view wx:if="{{loading}}" class="state">
+    <view class="state-desc">正在加载点位信息…</view>
   </view>
 
-  <!-- 基本信息 -->
-  <view class="info-card">
-    <view class="name">{{point.name}}</view>
-    <view class="status {{point.status === '满箱' ? 'red' : 'green'}}">
-      {{point.status}}
+  <view wx:elif="{{error}}" class="state">
+    <view class="state-title">加载失败</view>
+    <view class="state-desc">{{error}}</view>
+    <view class="state-btn" bindtap="retry">重试</view>
+    <view class="state-btn ghost" bindtap="goBack">返回上一页</view>
+  </view>
+
+  <block wx:else>
+    <!-- 封面 -->
+    <view class="banner">
+      <image wx:if="{{point.photos.length}}" class="banner-img" src="{{point.photos[0]}}" mode="aspectFill" />
+      <view wx:else class="banner-img banner-empty">📦</view>
+      <view class="status-chip" style="background: {{statusColor}};">{{statusLabel}}</view>
     </view>
-    <view class="address">{{point.address}}</view>
-    <view class="open-time">开放时间：{{point.openTime}}</view>
-    <view class="distance">距离您 {{point.distance}} km</view>
-  </view>
 
-  <!-- 操作按钮 -->
-  <view class="action-buttons">
-    <button class="btn nav-btn" bindtap="navigateToPoint">🧭 一键导航</button>
-    <button class="btn deliver-btn" bindtap="goDeliver">📦 我要投递</button>
-  </view>
+    <!-- 基本信息 -->
+    <view class="card">
+      <view class="name">{{point.name}}</view>
+      <view wx:if="{{point.communityName}}" class="community">{{point.communityName}}</view>
 
-  <!-- 点位说明 -->
-  <view class="tips">
-    <view>💡 投递须知</view>
-    <view>· 请确保衣物干净整洁</view>
-    <view>· 不可投递：湿衣物、破损严重衣物</view>
-  </view>
+      <view class="row">
+        <text class="row-label">地址</text>
+        <text class="row-value">{{point.address}}</text>
+      </view>
+      <view class="row">
+        <text class="row-label">开放时间</text>
+        <text class="row-value">{{point.openTimeText}}</text>
+      </view>
+      <view class="row" wx:if="{{point.contactPhone}}">
+        <text class="row-label">联系电话</text>
+        <text class="row-value">{{point.contactPhone}}</text>
+      </view>
+      <view class="row">
+        <text class="row-label">评分</text>
+        <text class="row-value rating">★ {{point.ratingText}}<text class="count" wx:if="{{point.ratingCount}}">（{{point.ratingCount}} 条）</text></text>
+      </view>
+      <view class="row" wx:if="{{point.capacity}}">
+        <text class="row-label">满载度</text>
+        <view class="load-bar">
+          <view class="load-fill" style="width: {{point.currentLoad}}%; background: {{statusColor}};"></view>
+        </view>
+        <text class="row-value">{{point.currentLoad}}%</text>
+      </view>
+    </view>
+
+    <!-- 投递须知 -->
+    <view class="card">
+      <view class="card-title">投递须知</view>
+      <view class="tip">· 请确保衣物干净、干燥，装袋后投递</view>
+      <view class="tip">· 不可投递：破损严重、明显污渍、贴身衣物</view>
+      <view class="tip">· 投递后积分将在工作人员回收核验后发放</view>
+    </view>
+
+    <!-- 评价 -->
+    <view class="card">
+      <view class="card-title">邻里评价</view>
+      <view wx:if="{{reviews.length === 0}}" class="tip">还没有评价，投递后可以来说两句</view>
+      <view wx:for="{{reviews}}" wx:key="createdAt" class="review">
+        <view class="review-head">
+          <text class="review-user">{{item.userNickName}}</text>
+          <text class="review-star">★ {{item.rating}}</text>
+        </view>
+        <view wx:if="{{item.content}}" class="review-content">{{item.content}}</view>
+        <view class="review-time">{{item.timeText}}</view>
+      </view>
+    </view>
+
+    <view class="bottom-space"></view>
+
+    <!-- 底部操作栏 -->
+    <view class="action-bar">
+      <view class="action-btn ghost" bindtap="goCorrect">信息纠错</view>
+      <view class="action-btn nav" bindtap="navigateToPoint">导航前往</view>
+      <view class="action-btn primary {{canDeliver ? '' : 'disabled'}}" bindtap="goDeliver">
+        {{canDeliver ? '我要投递' : '暂不可投递'}}
+      </view>
+    </view>
+  </block>
+
 </view>

@@ -1,4 +1,6 @@
 {
   "usingComponents": {},
-  "navigationBarTitleText": "社区投递点"
+  "navigationBarTitleText": "社区投递点",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark"
 }

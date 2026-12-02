@@ -1,113 +1,165 @@
+const api = require('../../utils/api')
+const { formatDistance } = require('../../utils/format')
+const { POINT_STATUS } = require('../../utils/constants')
+
+// 默认坐标：贵阳（定位失败时兜底）
+const DEFAULT_LAT = 26.65
+const DEFAULT_LNG = 106.63
+
+const GROUPS = [
+  { max: 500, title: '步行 5 分钟内' },
+  { max: 1000, title: '1 公里内' },
+  { max: 3000, title: '3 公里内' },
+  { max: Infinity, title: '更远的点位' },
+]
+
 Page({
   data: {
-    //latitude: 22.3193,      // 默认香港坐标（如果你在香港）
-     latitude: 26.65,     // 如果你在贵阳附近，请把上面一行注释掉，取消下面这一行的注释
-    //longitude: 114.1694,    // 默认香港坐标
-     longitude: 106.63,   // 贵阳坐标
+    latitude: DEFAULT_LAT,
+    longitude: DEFAULT_LNG,
+    located: false,
+    loading: true,
+    keyword: '',
     markers: [],
     points: [],
-    searchText: ''
+    groups: [],
+    total: 0,
   },
 
   onLoad() {
-    console.log('地图页面加载')
-    this.getUserLocation()
+    this.locateAndLoad()
   },
 
-  // 获取用户当前位置
-  getUserLocation() {
-    wx.getLocation({
-      type: 'gcj02',
-      success: (res) => {
-        console.log('✅ 定位成功', res.latitude, res.longitude)
-        this.setData({
-          latitude: res.latitude,
-          longitude: res.longitude
-        })
-        this.loadPointsFromCloud(res.latitude, res.longitude)
-      },
-      fail: (err) => {
-        console.warn('⚠️ 定位失败，使用默认坐标', err)
-        wx.showToast({
-          title: '定位失败，使用默认位置',
-          icon: 'none',
-          duration: 2000
-        })
-        // 使用默认香港坐标加载（可改为贵阳）
-        this.loadPointsFromCloud(26.65, 106.63)
-      }
+  onPullDownRefresh() {
+    this.locateAndLoad().then(() => wx.stopPullDownRefresh())
+  },
+
+  // 定位 → 加载附近点位
+  locateAndLoad() {
+    return new Promise((resolve) => {
+      wx.getLocation({
+        type: 'gcj02',
+        success: (res) => {
+          this.setData({ latitude: res.latitude, longitude: res.longitude, located: true })
+          this.loadPoints(res.latitude, res.longitude).then(resolve)
+        },
+        fail: () => {
+          this.setData({ located: false })
+          wx.showToast({ title: '定位失败，已显示默认区域', icon: 'none' })
+          this.loadPoints(DEFAULT_LAT, DEFAULT_LNG).then(resolve)
+        },
+      })
     })
   },
 
-  // 从云数据库加载点位
-  async loadPointsFromCloud(lat, lng) {
-    wx.showLoading({ title: '加载附近点位...' })
-
+  async loadPoints(lat, lng) {
+    this.setData({ loading: true })
     try {
-      const db = wx.cloud.database()
-      const res = await db.collection('delivery_points')
-        .where({ auditStatus: '通过' })
-        .get()
+      const data = await api.call('point', 'nearby', {
+        lat,
+        lng,
+        radius: 5000,
+        pageSize: 20,
+        keyword: this.data.keyword.trim(),
+      })
 
-      console.log('查询到点位数量：', res.data.length)
-
-      const points = res.data.map(point => {
-        const distance = this.getDistance(lat, lng, point.latitude, point.longitude)
-        return { 
-          ...point, 
-          distance: distance.toFixed(1)
+      const points = (data.list || []).map((p) => {
+        const status = POINT_STATUS[p.pointStatus] || {}
+        return {
+          ...p,
+          distanceText: formatDistance(p.distanceM),
+          statusLabel: status.label || p.pointStatus,
+          statusColor: status.color || '#999999',
+          canDeliver: p.pointStatus === 'normal',
         }
-      }).sort((a, b) => a.distance - b.distance)
+      })
 
       const markers = points.map((p, index) => ({
         id: index,
         latitude: p.latitude,
         longitude: p.longitude,
-        width: 40,          
-        height: 40,
-        label: {
-          content: p.status === '满箱' ? '🔴' : '🟢',
-          fontSize: 24,
-          anchorX: -10,
-          anchorY: -28
-        }
+        width: 26,
+        height: 26,
+        callout: {
+          content: `${p.name}\n${p.statusLabel}`,
+          color: '#333333',
+          fontSize: 12,
+          borderRadius: 6,
+          padding: 6,
+          display: 'BYCLICK',
+          textAlign: 'center',
+        },
       }))
 
-      this.setData({ 
-        points: points,
-        markers: markers 
+      this.setData({
+        points,
+        markers,
+        groups: this.buildGroups(points),
+        total: data.total || points.length,
       })
 
-    } catch (err) {
-      console.error('加载点位失败', err)
-      wx.showToast({ title: '加载点位失败', icon: 'none' })
+      if (points.length > 1) {
+        wx.createMapContext('map', this).includePoints({
+          points: points.map((p) => ({ latitude: p.latitude, longitude: p.longitude })),
+          padding: [60, 40, 60, 40],
+        })
+      }
+    } catch (e) {
+      console.error('加载附近点位失败', e)
+      this.setData({ points: [], markers: [], groups: [], total: 0 })
     } finally {
-      wx.hideLoading()
+      this.setData({ loading: false })
     }
   },
 
-  // 距离计算
-  getDistance(lat1, lng1, lat2, lng2) {
-    const rad = x => x * Math.PI / 180
-    const R = 6371
-    const dLat = rad(lat2 - lat1)
-    const dLng = rad(lng2 - lng1)
-    const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
-              Math.cos(rad(lat1)) * Math.cos(rad(lat2)) *
-              Math.sin(dLng/2) * Math.sin(dLng/2)
-    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
+  // 按距离分组
+  buildGroups(points) {
+    const buckets = GROUPS.map((g) => ({ title: g.title, points: [] }))
+    for (const p of points) {
+      const idx = GROUPS.findIndex((g) => p.distanceM < g.max)
+      buckets[idx === -1 ? buckets.length - 1 : idx].points.push(p)
+    }
+    return buckets.filter((b) => b.points.length > 0)
   },
 
+  onSearchInput(e) {
+    this.setData({ keyword: e.detail.value })
+    if (this._timer) clearTimeout(this._timer)
+    this._timer = setTimeout(() => this.searchPoints(), 400)
+  },
+
+  searchPoints() {
+    this.loadPoints(this.data.latitude, this.data.longitude)
+  },
+
+  clearSearch() {
+    this.setData({ keyword: '' })
+    this.searchPoints()
+  },
+
+  // 点击列表卡片
+  goToDetail(e) {
+    const id = e.currentTarget.dataset.id
+    if (!id) return
+    wx.navigateTo({ url: `/pages/community/detail/detail?id=${id}` })
+  },
+
+  // 点击地图标记
   onMarkerTap(e) {
     const index = e.detail.markerId
     const point = this.data.points[index]
     if (!point) return
+    wx.navigateTo({ url: `/pages/community/detail/detail?id=${point._id}` })
+  },
 
-    wx.navigateTo({
-      url: '/pages/community/detail/detail',
-      success: (res) => {
-        res.eventChannel.emit('acceptDataFromOpenerPage', { point: point })
-      }
-    })
-  }
+  // 回到我的位置
+  recenter() {
+    this.setData({ latitude: DEFAULT_LAT, longitude: DEFAULT_LNG })
+    this.locateAndLoad()
+  },
+
+  // 上传投递点
+  goToUpload() {
+    wx.navigateTo({ url: '/pages/community/discover/discover' })
+  },
 })

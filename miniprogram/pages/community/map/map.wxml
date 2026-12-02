@@ -1,34 +1,80 @@
-<view class="container">
-  <!-- 搜索栏 -->
+<view class="page">
+
+  <!-- 搜索 -->
   <view class="search-bar">
-    <input placeholder="搜索投递点或地址" bindinput="onSearchInput" value="{{searchText}}" />
-    <button size="mini" type="primary" bindtap="searchPoints">搜索</button>
+    <input class="search-input" placeholder="搜索投递点 / 小区 / 地址" value="{{keyword}}" bindinput="onSearchInput" bindconfirm="searchPoints" confirm-type="search" />
+    <text wx:if="{{keyword}}" class="clear-btn" bindtap="clearSearch">✕</text>
+    <view class="search-btn" bindtap="searchPoints">搜索</view>
   </view>
 
-  <!-- 地图主体 -->
-  <map 
-    id="map"
-    latitude="{{latitude}}" 
-    longitude="{{longitude}}" 
-    scale="15"
-    markers="{{markers}}"
-    bindmarkertap="onMarkerTap"
-    style="width: 100%; height: 500px;" />
+  <!-- 地图 -->
+  <view class="map-wrap">
+    <map
+      id="map"
+      latitude="{{latitude}}"
+      longitude="{{longitude}}"
+      scale="14"
+      markers="{{markers}}"
+      show-location
+      bindmarkertap="onMarkerTap"
+      style="width: 100%; height: 420rpx;" />
+    <view class="map-tools">
+      <view class="tool-btn" bindtap="recenter">⌖ 我的位置</view>
+      <view class="tool-btn" bindtap="goToUpload">＋ 上传点位</view>
+    </view>
+  </view>
 
-  <!-- 底部点位列表 -->
-  <view class="point-list">
-    <view class="list-header">附近投递点（{{points.length}}个）</view>
-    <scroll-view scroll-y class="scroll-list">
-      <view wx:for="{{points}}" wx:key="id" class="point-card" bindtap="goToDetail" data-id="{{item._id}}">
-        <view class="point-name">{{item.name}}</view>
-        <view class="point-info">
-          <text class="distance">{{item.distance}}km</text>
-          <text class="{{item.status === '满箱' ? 'status-red' : 'status-green'}}">
-            {{item.status}}
-          </text>
+  <!-- 图例 -->
+  <view class="legend">
+    <view class="legend-item"><text class="dot dot-green"></text>可投递</view>
+    <view class="legend-item"><text class="dot dot-red"></text>已满箱</view>
+    <view class="legend-item"><text class="dot dot-gray"></text>维护中</view>
+    <view class="legend-total">附近 {{total}} 个</view>
+  </view>
+
+  <!-- 列表 -->
+  <scroll-view scroll-y class="list">
+    <view wx:if="{{loading}}" class="state">
+      <view class="state-desc">正在查找附近的投递点…</view>
+    </view>
+
+    <block wx:elif="{{groups.length > 0}}">
+      <view wx:for="{{groups}}" wx:key="title" wx:for-item="group">
+        <view class="group-title">{{group.title}}</view>
+        <view
+          wx:for="{{group.points}}"
+          wx:key="_id"
+          wx:for-item="item"
+          class="card"
+          bindtap="goToDetail"
+          data-id="{{item._id}}">
+          <image wx:if="{{item.cover}}" class="cover" src="{{item.cover}}" mode="aspectFill" />
+          <view wx:else class="cover cover-empty">📦</view>
+
+          <view class="card-body">
+            <view class="card-top">
+              <text class="card-name">{{item.name}}</text>
+              <text class="status-tag" style="color: {{item.statusColor}}; border-color: {{item.statusColor}};">{{item.statusLabel}}</text>
+            </view>
+            <view class="card-meta">
+              <text wx:if="{{item.communityName}}" class="community">{{item.communityName}}</text>
+              <text class="distance">{{item.distanceText}}</text>
+            </view>
+            <view class="card-address">{{item.address}}</view>
+            <view class="card-foot">
+              <text class="rating">★ {{item.ratingAvg || '暂无评分'}}</text>
+              <text wx:if="{{item.openTimeText}}" class="open-time">{{item.openTimeText}}</text>
+            </view>
+          </view>
         </view>
-        <view class="point-address">{{item.address}}</view>
       </view>
-    </scroll-view>
-  </view>
+    </block>
+
+    <view wx:else class="state">
+      <view class="state-title">附近还没有投递点</view>
+      <view class="state-desc">把你身边的旧衣回收箱上传上来，审核通过后就能出现在这里</view>
+      <view class="state-btn" bindtap="goToUpload">上传投递点</view>
+    </view>
+  </scroll-view>
+
 </view>
