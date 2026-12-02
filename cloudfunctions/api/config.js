@@ -45,9 +45,13 @@ const SEED_CONFIGS = [
     group: 'points',
     description: '积分规则',
     value: {
-      deliverBase: 10, // 每次社区投递保底分
-      deliverPerItem: 2, // 每件加成
-      deliverMaxPerRecord: 60, // 单次封顶
+      deliverBase: 10, // 当日首单保底分（当日后续投递不再给保底）
+      deliverTiers: [
+        { upTo: 3, per: 3 },
+        { upTo: 10, per: 4 },
+        { upTo: 999, per: 5 },
+      ],
+      deliverMaxPerRecord: 200, // 单次封顶
       deliverDailyCap: 5, // 每人每天最多计分次数
       pickupBase: 20, // 上门取件保底分
       pickupPerKg: 5, // 每公斤加成

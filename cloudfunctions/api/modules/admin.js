@@ -11,7 +11,7 @@ const {
   CLOTH_CATEGORIES,
 } = require('../common/enums')
 const { ensureInit, nextPointCode } = require('../common/db')
-const { getRules, calcDeliverPoints, calcPickupPoints, grantPoints } = require('../common/points')
+const { getRules, calcDeliverPoints, calcPickupPoints, grantPoints, countTodayDeliverLogs } = require('../common/points')
 
 const OPERATOR = [USER_ROLE.OPERATOR]
 
@@ -294,23 +294,15 @@ async function verifyDeliver(ctx, payload = {}) {
   if (!totalItems) throw badRequest('核验件数不能为 0，若未收到衣物请选择"判无效"')
 
   const rules = await getRules(ctx)
-  let points = calcDeliverPoints(totalItems, rules)
+  const todayCount = await countTodayDeliverLogs(ctx, record._openid)
 
-  // 每日计分上限：超出仍记录，但不发分
-  const startOfDay = new Date()
-  startOfDay.setHours(0, 0, 0, 0)
+  // 当日计分次数已达上限：仍然记入核验，但不发放积分
   let capped = false
-  try {
-    const todayLogs = await ctx.db
-      .collection('points_log')
-      .where({ userId: record._openid, reason: 'deliver', createdAt: ctx.db.command.gte(startOfDay) })
-      .count()
-    if (todayLogs.total >= rules.deliverDailyCap) {
-      capped = true
-      points = 0
-    }
-  } catch (e) {
-    // 计数失败不阻断发放
+  let points = 0
+  if (todayCount >= rules.deliverDailyCap) {
+    capped = true
+  } else {
+    points = calcDeliverPoints(totalItems, rules, todayCount === 0)
   }
 
   let grant = { granted: false, points: 0, balance: 0 }

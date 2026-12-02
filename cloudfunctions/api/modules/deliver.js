@@ -1,7 +1,7 @@
 const { requireUser } = require('../common/auth')
 const { badRequest, notFound, conflict } = require('../common/errors')
 const { AUDIT_STATUS, POINT_STATUS, DELIVER_STATUS, CLOTH_CATEGORIES } = require('../common/enums')
-const { getRules, calcDeliverPoints } = require('../common/points')
+const { getRules, calcDeliverPoints, countTodayDeliverLogs } = require('../common/points')
 
 const DATE_STR = () => {
   const d = new Date(Date.now() + 8 * 3600 * 1000) // 东八区
@@ -55,6 +55,33 @@ async function verifyCode(ctx, payload = {}) {
 }
 
 /**
+ * 预估积分（前端实时展示用，服务端口径与核验时一致）
+ */
+async function estimate(ctx, payload = {}) {
+  const user = await requireUser(ctx)
+  const items = Array.isArray(payload.items) ? payload.items.filter((i) => i && Number(i.count) > 0) : []
+
+  const rules = await getRules(ctx)
+  const todayCount = await countTodayDeliverLogs(ctx, ctx.openid)
+
+  if (!items.length) {
+    return { points: 0, totalItems: 0, isFirstToday: todayCount === 0, dailyCount: todayCount, dailyCap: rules.deliverDailyCap }
+  }
+
+  const { totalItems } = normalizeItems(items)
+  const points = calcDeliverPoints(totalItems, rules, todayCount === 0)
+
+  return {
+    points,
+    totalItems,
+    isFirstToday: todayCount === 0,
+    dailyCount: todayCount,
+    dailyCap: rules.deliverDailyCap,
+    capped: todayCount >= rules.deliverDailyCap,
+  }
+}
+
+/**
  * 提交投递记录：此时不发积分，只记录预估分
  */
 async function submit(ctx, payload = {}) {
@@ -64,7 +91,12 @@ async function submit(ctx, payload = {}) {
 
   const { list, totalItems } = normalizeItems(payload.items)
   const categories = list.map((i) => i.category)
-  const photos = Array.isArray(payload.photos) ? payload.photos.slice(0, 3) : []
+  const photos = Array.isArray(payload.photos)
+    ? payload.photos.filter((p) => typeof p === 'string' && p.indexOf('cloud://') === 0).slice(0, 3)
+    : []
+
+  // 强制上传照片：避免空投递与恶意刷分
+  if (photos.length < 1) throw badRequest('请至少上传 1 张衣物照片')
 
   // 幂等：同一请求标识只生成一条
   const dup = await ctx.db
@@ -95,7 +127,8 @@ async function submit(ctx, payload = {}) {
   }
 
   const rules = await getRules(ctx)
-  const estimatedPoints = calcDeliverPoints(totalItems, rules)
+  const todayCount = await countTodayDeliverLogs(ctx, ctx.openid)
+  const estimatedPoints = calcDeliverPoints(totalItems, rules, todayCount === 0)
   const recordNo = `DJ${DATE_STR()}${rand4()}`
   const now = ctx.db.serverDate()
 
@@ -179,4 +212,4 @@ async function detail(ctx, payload = {}) {
   return r
 }
 
-module.exports = { verifyCode, submit, list, detail }
+module.exports = { verifyCode, estimate, submit, list, detail }

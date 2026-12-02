@@ -1,5 +1,35 @@
 const { COLLECTIONS, SEED_CONFIGS, SEED_POINTS, ADMIN_OPENIDS } = require('../config')
 const { USER_ROLE } = require('./enums')
+const { DEFAULT_TIERS } = require('./points')
+
+// 升级历史配置：老版本的 points.rules 没有批量阶梯，这里补齐一次
+async function upgradeConfigs(ctx) {
+  try {
+    const res = await ctx.db.collection('system_configs').where({ key: 'points.rules' }).limit(1).get()
+    const doc = res.data[0]
+    if (!doc) return false
+    const v = doc.value || {}
+    if (Array.isArray(v.deliverTiers) && v.deliverTiers.length) return false
+
+    const next = {
+      deliverBase: v.deliverBase === undefined ? 10 : v.deliverBase,
+      deliverTiers: DEFAULT_TIERS,
+      deliverMaxPerRecord: 200,
+      deliverDailyCap: v.deliverDailyCap === undefined ? 5 : v.deliverDailyCap,
+      pickupBase: v.pickupBase === undefined ? 20 : v.pickupBase,
+      pickupPerKg: v.pickupPerKg === undefined ? 5 : v.pickupPerKg,
+      pickupMaxPerOrder: v.pickupMaxPerOrder === undefined ? 100 : v.pickupMaxPerOrder,
+    }
+
+    await ctx.db
+      .collection('system_configs')
+      .doc(doc._id)
+      .update({ data: { value: next, updatedAt: ctx.db.serverDate() } })
+    return true
+  } catch (e) {
+    return false
+  }
+}
 
 // 投递码字符集：去掉容易混淆的 0/O/1/I
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
@@ -332,6 +362,7 @@ async function ensureInit(ctx, { force = false } = {}) {
   if (initialized && !force) {
     // 补齐后来新增的配置键（只补缺失的，不覆盖已有值）
     await seedConfigs(ctx)
+    await upgradeConfigs(ctx)
     const normalized = await normalizeUsers(ctx)
     const points = await normalizePoints(ctx)
     const admins = await ensureAdmins(ctx)
@@ -359,6 +390,7 @@ module.exports = {
   appendAdminOpenid,
   normalizeUsers,
   normalizePoints,
+  upgradeConfigs,
   nextPointCode,
   randomCode,
 }

@@ -55,7 +55,20 @@
           </view>
         </view>
       </view>
-      <view class="hint">只填数量，不确定的可粗略估算；工作人员核验时会按实际件数结算</view>
+      <view class="hint">不确定的可粗略估算，工作人员核验时按实际件数结算</view>
+    </view>
+
+    <!-- 照片 -->
+    <view class="card">
+      <view class="card-title">衣物照片 <text class="required">必传</text></view>
+      <view class="photo-grid">
+        <view wx:for="{{photos}}" wx:key="*this" class="photo-item">
+          <image class="photo" src="{{item}}" mode="aspectFill" data-index="{{index}}" bindtap="previewPhoto" />
+          <view class="photo-del" data-index="{{index}}" catchtap="removePhoto">×</view>
+        </view>
+        <view wx:if="{{photos.length < maxPhotos}}" class="photo-add" bindtap="choosePhotos">＋</view>
+      </view>
+      <view class="hint">至少 1 张，最多 {{maxPhotos}} 张；用于核验与防止恶意投递，仅工作人员可见</view>
     </view>
 
     <!-- 结算预览 -->
@@ -65,13 +78,14 @@
         <text class="summary-value">{{totalItems}} 件</text>
       </view>
       <view class="summary-row">
-        <text>预计积分</text>
+        <text>预计积分{{isFirstToday ? '（含首单保底）' : ''}}</text>
         <text class="summary-points">{{estimatedPoints}} 分</text>
       </view>
-      <view class="hint">按「保底 {{rules.deliverBase}} 分 + 每件 {{rules.deliverPerItem}} 分、单次封顶 {{rules.deliverMaxPerRecord}} 分」估算，<text class="strong">核验回收后到账</text></view>
+      <view class="hint">当日首单额外 {{rules.deliverBase}} 分保底；{{rulesText}}；单次封顶 {{rules.deliverMaxPerRecord}} 分</view>
+      <view wx:if="{{capped}}" class="warn">今日计分次数已达上限，本次投递仍会记录，但不再发放积分</view>
     </view>
 
-    <view class="submit-btn {{(canDeliver && totalItems > 0 && !submitting) ? '' : 'disabled'}}" bindtap="submit">
+    <view class="submit-btn {{(canDeliver && totalItems > 0 && photos.length > 0 && !submitting) ? '' : 'disabled'}}" bindtap="submit">
       {{submitting ? '提交中…' : (canDeliver ? '确认投递' : '暂不可投递')}}
     </view>
 
