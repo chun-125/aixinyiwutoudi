@@ -24,6 +24,11 @@ Page({
     hasMore: { deliver: true, pickup: true, apply: true },
     hasMoreNow: false,
     loading: false,
+    // 头像昵称：true = 使用微信官方能力（chooseAvatar / type=nickname）
+    // 若基础库不兼容可置为 false，自动退回"相册选图 + 弹窗改名"
+    useOfficialAvatar: true,
+    editing: false,
+    nickInput: '',
   },
 
   onShow() {
@@ -152,27 +157,52 @@ Page({
       sourceType: ['album', 'camera'],
       success: async (res) => {
         const path = res.tempFiles && res.tempFiles[0] && res.tempFiles[0].tempFilePath
-        if (!path) return
-        try {
-          wx.showLoading({ title: '上传头像…', mask: true })
-          const [fileID] = await uploadImages([path], 'avatar')
-          wx.hideLoading()
-          if (!fileID) throw new Error('上传失败')
-          await api.call('user', 'updateProfile', { avatarUrl: fileID }, { silent: true })
-          const user = { ...this.data.user, avatarUrl: fileID }
-          this.setData({ user })
-          app.globalData.user = { ...(app.globalData.user || {}), avatarUrl: fileID }
-          wx.showToast({ title: '头像已更新', icon: 'success' })
-        } catch (e) {
-          wx.hideLoading()
-          wx.showToast({ title: '头像更新失败', icon: 'none' })
-        }
+        if (path) this.uploadAvatar(path)
       },
       fail: () => {},
     })
   },
 
-  // 昵称：用可编辑的 showModal，避开 input type=nickname 的兼容问题
+  // 官方能力：chooseAvatar 直接给临时头像路径
+  onChooseAvatar(e) {
+    const path = e && e.detail && e.detail.avatarUrl
+    if (path) this.uploadAvatar(path)
+  },
+
+  async uploadAvatar(path) {
+    if (!path) return
+    try {
+      wx.showLoading({ title: '上传头像…', mask: true })
+      const [fileID] = await uploadImages([path], 'avatar')
+      wx.hideLoading()
+      if (!fileID) throw new Error('上传失败')
+      await api.call('user', 'updateProfile', { avatarUrl: fileID }, { silent: true })
+      const user = { ...this.data.user, avatarUrl: fileID }
+      this.setData({ user })
+      app.globalData.user = { ...(app.globalData.user || {}), avatarUrl: fileID }
+      wx.showToast({ title: '头像已更新', icon: 'success' })
+    } catch (e) {
+      wx.hideLoading()
+      wx.showToast({ title: '头像更新失败', icon: 'none' })
+    }
+  },
+
+  // 昵称：官方能力下用输入框，否则退回可编辑弹窗
+  toggleEdit() {
+    this.setData({
+      editing: true,
+      nickInput: (this.data.user && this.data.user.nickName) || '',
+    })
+  },
+
+  cancelEdit() {
+    this.setData({ editing: false })
+  },
+
+  onNickInput(e) {
+    this.setData({ nickInput: e.detail.value })
+  },
+
   onEditNickname() {
     const current = (this.data.user && this.data.user.nickName) || ''
     wx.showModal({
@@ -187,7 +217,7 @@ Page({
   },
 
   async saveNickname(raw) {
-    const nickName = String(raw || '').trim()
+    const nickName = String(raw === undefined ? this.data.nickInput : raw || '').trim()
     if (!nickName) {
       wx.showToast({ title: '昵称不能为空', icon: 'none' })
       return
@@ -199,7 +229,7 @@ Page({
     try {
       await api.call('user', 'updateProfile', { nickName }, { loading: true, loadingText: '保存中...' })
       const user = { ...this.data.user, nickName }
-      this.setData({ user })
+      this.setData({ user, editing: false })
       app.globalData.user = { ...(app.globalData.user || {}), nickName }
       wx.showToast({ title: '已保存', icon: 'success' })
     } catch (e) {

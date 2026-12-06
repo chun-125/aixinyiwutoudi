@@ -2,18 +2,43 @@
 
   <!-- 用户信息 -->
   <view class="profile">
-    <view class="avatar-btn" bindtap="onTapAvatar">
+    <!-- 微信官方头像能力 -->
+    <button
+      wx:if="{{useOfficialAvatar}}"
+      class="avatar-btn"
+      open-type="chooseAvatar"
+      bindchooseavatar="onChooseAvatar">
+      <image wx:if="{{user.avatarUrl}}" class="avatar" src="{{user.avatarUrl}}" mode="aspectFill" />
+      <view wx:else class="avatar avatar-empty">👤</view>
+    </button>
+
+    <!-- 兜底：相册选图 -->
+    <view wx:else class="avatar-btn" bindtap="onTapAvatar">
       <image wx:if="{{user.avatarUrl}}" class="avatar" src="{{user.avatarUrl}}" mode="aspectFill" />
       <view wx:else class="avatar avatar-empty">👤</view>
     </view>
 
     <view class="profile-main">
-      <view class="name-row">
+      <view wx:if="{{!editing}}" class="name-row">
         <text class="nickname">{{user.nickName || '点击编辑昵称'}}</text>
         <text wx:if="{{role !== 'user'}}" class="role-badge">管理员</text>
-        <text class="edit-link" bindtap="onEditNickname">编辑</text>
+        <text wx:if="{{useOfficialAvatar}}" class="edit-link" bindtap="toggleEdit">编辑</text>
+        <text wx:else class="edit-link" bindtap="onEditNickname">编辑</text>
       </view>
-      <view class="subtitle">点头像可更换，昵称用于社区展示</view>
+
+      <view wx:else class="name-edit">
+        <input
+          class="nick-input"
+          type="{{useOfficialAvatar ? 'nickname' : 'text'}}"
+          value="{{nickInput}}"
+          placeholder="输入昵称"
+          bindinput="onNickInput"
+          maxlength="20" />
+        <text class="save-link" bindtap="saveNickname">保存</text>
+        <text class="cancel-link" bindtap="cancelEdit">取消</text>
+      </view>
+
+      <view class="subtitle">{{useOfficialAvatar ? '点「编辑」可直接选微信昵称' : '点头像可更换，昵称用于社区展示'}}</view>
     </view>
   </view>
 
