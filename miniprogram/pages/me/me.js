@@ -11,6 +11,20 @@ const TABS = [
   { key: 'apply', label: '我上传的点位' },
 ]
 
+/**
+ * 从 input / blur 的 detail 里取出昵称字符串
+ * 兼容两种回传：detail.value 为字符串，或为 { value | nickName } 对象
+ */
+function pickNickName(detail) {
+  if (!detail) return ''
+  let value = detail.value
+  if (value && typeof value === 'object') {
+    value = value.nickName || value.value || value.text || ''
+  }
+  if (!value && detail.nickName) value = detail.nickName
+  return typeof value === 'string' ? value : ''
+}
+
 Page({
   data: {
     tabs: TABS,
@@ -200,7 +214,13 @@ Page({
   },
 
   onNickInput(e) {
-    this.setData({ nickInput: e.detail.value })
+    this.setData({ nickInput: pickNickName(e.detail) })
+  },
+
+  // type="nickname" 在部分基础库下，选微信昵称回传的是对象
+  onNickBlur(e) {
+    const value = pickNickName(e.detail)
+    if (value) this.setData({ nickInput: value })
   },
 
   onEditNickname() {

@@ -33,6 +33,7 @@
           value="{{nickInput}}"
           placeholder="输入昵称"
           bindinput="onNickInput"
+          bindblur="onNickBlur"
           maxlength="20" />
         <text class="save-link" bindtap="saveNickname">保存</text>
         <text class="cancel-link" bindtap="cancelEdit">取消</text>

@@ -133,9 +133,12 @@ async function updateProfile(ctx, payload = {}) {
   const user = await requireUser(ctx)
   const data = { updatedAt: ctx.db.serverDate() }
 
-  if (typeof payload.nickName === 'string') {
+  if (payload.nickName !== undefined) {
+    if (typeof payload.nickName !== 'string') throw badRequest('昵称格式不正确')
     const nickName = payload.nickName.trim()
     if (!nickName || nickName.length > 20) throw badRequest('昵称需为 1-20 个字符')
+    // 兜底：防止前端把对象直接转成字符串存进来
+    if (nickName.indexOf('[object') !== -1) throw badRequest('昵称格式不正确，请重新填写')
     data.nickName = nickName
   }
   if (typeof payload.avatarUrl === 'string') data.avatarUrl = payload.avatarUrl.trim()
