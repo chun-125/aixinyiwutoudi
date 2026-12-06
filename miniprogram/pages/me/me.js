@@ -220,10 +220,6 @@ Page({
     wx.navigateTo({ url: '/pages/admin/index/index' })
   },
 
-  goAllRecords() {
-    wx.navigateTo({ url: '/pages/me/allRecords/allRecords' })
-  },
-
   goDetail(e) {
     const id = e.currentTarget.dataset.id
     if (id) wx.navigateTo({ url: `/pages/community/detail/detail?id=${id}` })

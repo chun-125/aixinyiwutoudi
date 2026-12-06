@@ -93,7 +93,7 @@
       </block>
 
       <!-- 上门订单 -->
-      <block wx:else>
+      <block wx:elif="{{currentTab === 2}}">
         <view wx:if="{{orders.length === 0}}" class="empty">没有上门订单</view>
         <view wx:for="{{orders}}" wx:key="orderNo" class="card">
           <view class="card-head">
@@ -107,6 +107,36 @@
 
           <view class="actions" wx:if="{{item.status === 'pending' || item.status === 'accepted'}}">
             <view class="btn primary" data-no="{{item.orderNo}}" bindtap="completeOrder">完成回收</view>
+          </view>
+        </view>
+      </block>
+
+      <!-- 内容管理 -->
+      <block wx:else>
+        <view wx:if="{{posts.length === 0}}" class="empty">没有被举报或待复核的内容</view>
+        <view wx:for="{{posts}}" wx:key="_id" class="card">
+          <view class="card-head">
+            <text class="card-title">{{item.author.nickName || '匿名用户'}}</text>
+            <text class="tag {{item.status === 'hidden' ? 'completed' : 'pending'}}">{{item.statusLabel}}</text>
+          </view>
+          <view class="line">{{item.content}}</view>
+          <view class="line muted">举报 {{item.reportCount}} 次 · 点赞 {{item.likeCount}} · 评论 {{item.commentCount}} · {{item.timeText}}</view>
+          <view class="line muted" wx:if="{{item.hiddenReason}}">下架原因：{{item.hiddenReason}}</view>
+          <view class="photos" wx:if="{{item.images.length}}">
+            <image
+              wx:for="{{item.images}}"
+              wx:for-item="img"
+              wx:key="*this"
+              class="thumb"
+              src="{{img}}"
+              mode="aspectFill"
+              data-url="{{img}}"
+              data-urls="{{item.images}}"
+              bindtap="previewPhoto" />
+          </view>
+          <view class="actions">
+            <view wx:if="{{item.status !== 'hidden'}}" class="btn ghost" data-id="{{item._id}}" bindtap="hidePost">下架</view>
+            <view wx:else class="btn primary" data-id="{{item._id}}" bindtap="restorePost">恢复展示</view>
           </view>
         </view>
       </block>

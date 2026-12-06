@@ -134,6 +134,15 @@ Page({
     })
   },
 
+  // 状态反馈（满箱 / 维护 / 已关闭）
+  goStatusReport() {
+    const p = this.data.point
+    if (!p) return
+    wx.navigateTo({
+      url: `/pages/community/discover/discover?pointId=${p._id}&mode=status_report&name=${encodeURIComponent(p.name || '')}`,
+    })
+  },
+
   // 分享（带 id，别人点开能直接看到）
   onShareAppMessage() {
     const p = this.data.point

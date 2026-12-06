@@ -6,6 +6,7 @@ const TABS = [
   { key: 'apply', label: '待审核点位' },
   { key: 'deliver', label: '待核验投递' },
   { key: 'order', label: '上门订单' },
+  { key: 'content', label: '内容管理' },
 ]
 
 const APPLY_TYPE_LABEL = { new: '新点位', correction: '信息纠错', status_report: '状态反馈' }
@@ -20,8 +21,9 @@ Page({
     applies: [],
     delivers: [],
     orders: [],
+    posts: [],
     loading: false,
-    counts: { apply: 0, deliver: 0, order: 0 },
+    counts: { apply: 0, deliver: 0, order: 0, content: 0 },
   },
 
   async onLoad() {
@@ -92,7 +94,7 @@ Page({
             .join('、'),
         }))
         this.setData({ delivers: list, 'counts.deliver': list.length })
-      } else {
+      } else if (key === 'order') {
         const res = await api.call('admin', 'listOrders', { pageSize: 20 }, { silent: true })
         const list = (res.list || []).map((o) => ({
           ...o,
@@ -100,6 +102,14 @@ Page({
           statusLabel: (ORDER_STATUS[o.status] || {}).label || o.status,
         }))
         this.setData({ orders: list, 'counts.order': list.length })
+      } else {
+        const res = await api.call('admin', 'listReportedPosts', { pageSize: 20 }, { silent: true })
+        const list = (res.list || []).map((p) => ({
+          ...p,
+          timeText: formatTime(p.createdAt),
+          statusLabel: p.status === 'hidden' ? '已下架' : p.status === 'pending' ? '待复核' : '正常',
+        }))
+        this.setData({ posts: list, 'counts.content': list.length })
       }
     } catch (e) {
       // api 层已提示
@@ -236,6 +246,46 @@ Page({
           wx.showToast({ title: `已完成，发放 ${res.points} 分`, icon: 'none', duration: 2000 })
           this.loadCurrent()
           this.loadStats()
+        } catch (err) {}
+      },
+    })
+  },
+
+  // ========== 内容管理 ==========
+  hidePost(e) {
+    const id = e.currentTarget.dataset.id
+    wx.showModal({
+      title: '下架帖子',
+      editable: true,
+      placeholderText: '下架原因（会记录在案）',
+      confirmText: '下架',
+      success: async (r) => {
+        if (!r.confirm) return
+        const reason = String(r.content || '').trim()
+        if (!reason) {
+          wx.showToast({ title: '请填写下架原因', icon: 'none' })
+          return
+        }
+        try {
+          await api.call('admin', 'hidePost', { postId: id, reason }, { loading: true, loadingText: '处理中...' })
+          wx.showToast({ title: '已下架', icon: 'success' })
+          this.loadCurrent()
+        } catch (err) {}
+      },
+    })
+  },
+
+  restorePost(e) {
+    const id = e.currentTarget.dataset.id
+    wx.showModal({
+      title: '恢复展示',
+      content: '恢复后该帖子会重新出现在社区，并把举报计数清零。',
+      success: async (r) => {
+        if (!r.confirm) return
+        try {
+          await api.call('admin', 'restorePost', { postId: id }, { loading: true, loadingText: '处理中...' })
+          wx.showToast({ title: '已恢复', icon: 'success' })
+          this.loadCurrent()
         } catch (err) {}
       },
     })

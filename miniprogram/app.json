@@ -9,7 +9,6 @@
     "pages/pickup/pickup",
     "pages/community/index/index",
     "pages/community/discover/discover",
-    "pages/me/allRecords/allRecords",
     "pages/admin/index/index",
     "pages/community/postDetail/postDetail"
   ],

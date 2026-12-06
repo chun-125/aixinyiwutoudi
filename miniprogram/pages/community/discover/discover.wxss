@@ -1,67 +1,195 @@
-.container { padding: 30rpx; background: #f8f8f8; min-height: 100vh; }
+.page {
+  min-height: 100vh;
+  padding-bottom: 60rpx;
+  background: #f5f6f7;
+  box-sizing: border-box;
+}
 
-.header {
+.mode-bar {
+  display: flex;
+  background: #ffffff;
+}
+.mode {
+  flex: 1;
+  padding: 26rpx 0;
   text-align: center;
-  margin-bottom: 50rpx;
-}
-
-.title {
-  font-size: 48rpx;
-  font-weight: bold;
-  color: #333;
-}
-
-.desc {
-  font-size: 30rpx;
-  color: #666;
-  margin-top: 16rpx;
-}
-
-.form-item {
-  background: white;
-  padding: 30rpx;
-  border-radius: 20rpx;
-  margin-bottom: 30rpx;
-}
-
-.label {
-  display: block;
-  font-size: 30rpx;
-  color: #666;
-  margin-bottom: 16rpx;
-}
-
-input, textarea {
-  width: 100%;
-  font-size: 32rpx;
-}
-
-.submit-btn {
-  background: #07C160;
-  color: white;
-  height: 100rpx;
-  line-height: 100rpx;
-  font-size: 38rpx;
-  border-radius: 50rpx;
-  margin: 40rpx 0;
-}
-
-.tip {
-  text-align: center;
-  color: #888;
   font-size: 28rpx;
-  line-height: 1.6;
+  color: #666666;
+  position: relative;
+}
+.mode.active {
+  color: #07c160;
+  font-weight: 600;
+}
+.mode.active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 48rpx;
+  height: 6rpx;
+  border-radius: 3rpx;
+  background: #07c160;
+  transform: translateX(-50%);
 }
 
-.location-btn {
+.target {
+  display: flex;
+  align-items: center;
+  margin: 20rpx;
+  padding: 20rpx 24rpx;
+  border-radius: 14rpx;
+  background: #eef9f2;
+}
+.target-label {
+  font-size: 24rpx;
+  color: #07c160;
+}
+.target-name {
+  margin-left: 16rpx;
+  font-size: 28rpx;
+  color: #222222;
+  font-weight: 600;
+}
+
+.card {
+  margin: 20rpx;
+  padding: 8rpx 26rpx;
+  border-radius: 18rpx;
+  background: #ffffff;
+}
+.card-title {
+  padding: 20rpx 0 4rpx;
+  font-size: 26rpx;
+  color: #666666;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+.field:last-child {
+  border-bottom: none;
+}
+.label {
+  width: 150rpx;
+  flex-shrink: 0;
+  font-size: 27rpx;
+  color: #666666;
+}
+.input {
+  flex: 1;
+  font-size: 27rpx;
+  color: #222222;
+}
+.locate {
+  padding: 22rpx 0;
+  font-size: 26rpx;
+  color: #07c160;
+}
+
+.textarea {
   width: 100%;
-  background: #f0f9f0;
-  color: #07C160;
-  border: 2rpx solid #07C160;
-  height: 90rpx;
-  line-height: 90rpx;
+  height: 140rpx;
+  padding: 16rpx 0;
+  font-size: 27rpx;
+  color: #222222;
+}
+
+.status-list {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 12rpx 0 20rpx;
+}
+.status {
+  display: flex;
+  align-items: center;
+  margin: 0 16rpx 16rpx 0;
+  padding: 14rpx 26rpx;
+  border: 1rpx solid #e0e0e0;
+  border-radius: 30rpx;
+  font-size: 26rpx;
+  color: #666666;
+}
+.status.active {
+  border-color: #07c160;
+  background: #eef9f2;
+  color: #07c160;
+  font-weight: 600;
+}
+.dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  margin-right: 10rpx;
+}
+
+.photo-grid {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 16rpx 0;
+}
+.photo-item {
+  position: relative;
+  width: 160rpx;
+  height: 160rpx;
+  margin: 0 16rpx 16rpx 0;
+}
+.photo {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 12rpx;
+}
+.photo-del {
+  position: absolute;
+  top: -10rpx;
+  right: -10rpx;
+  width: 40rpx;
+  height: 40rpx;
+  line-height: 36rpx;
+  text-align: center;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: #ffffff;
+  font-size: 28rpx;
+}
+.photo-add {
+  width: 160rpx;
+  height: 160rpx;
+  line-height: 160rpx;
+  text-align: center;
+  border: 2rpx dashed #dcdcdc;
+  border-radius: 12rpx;
+  color: #cccccc;
+  font-size: 48rpx;
+}
+.hint {
+  padding: 8rpx 0 20rpx;
+  font-size: 22rpx;
+  color: #999999;
+}
+
+.submit {
+  margin: 32rpx 20rpx 0;
+  height: 92rpx;
+  line-height: 92rpx;
+  text-align: center;
+  border-radius: 46rpx;
+  background: #07c160;
+  color: #ffffff;
   font-size: 32rpx;
-  border-radius: 20rpx;
-  text-align: left;
-  padding: 0 30rpx;
+  font-weight: 600;
+}
+.submit.disabled {
+  background: #cccccc;
+  font-weight: 400;
+}
+.foot {
+  margin: 20rpx 40rpx 0;
+  font-size: 22rpx;
+  color: #aaaaaa;
+  text-align: center;
+  line-height: 1.6;
 }

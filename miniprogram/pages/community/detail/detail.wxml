@@ -55,6 +55,7 @@
       <view class="tip">· 请确保衣物干净、干燥，装袋后投递</view>
       <view class="tip">· 不可投递：破损严重、明显污渍、贴身衣物</view>
       <view class="tip">· 投递后积分将在工作人员回收核验后发放</view>
+      <view class="report-link" bindtap="goStatusReport">这个点位状态不对？点这里反馈 ›</view>
     </view>
 
     <!-- 评价 -->

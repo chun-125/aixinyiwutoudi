@@ -1,43 +1,122 @@
-<view class="container">
-  <view class="header">
-    <text class="title">发现新投递点</text>
-    <text class="desc">您看到的便利店、物业点、社区站点等都可以上传</text>
+<view class="page">
+
+  <view class="mode-bar">
+    <view
+      wx:for="{{modes}}"
+      wx:key="value"
+      class="mode {{mode === item.value ? 'active' : ''}}"
+      data-value="{{item.value}}"
+      bindtap="switchMode">{{item.label}}</view>
   </view>
 
-  <view class="form">
-    <view class="form-item">
-      <text class="label">点位名称</text>
-      <input placeholder="例如：XX便利店 / XX小区物业" bindinput="onNameInput" value="{{name}}" />
-    </view>
-
-    <view class="form-item">
-      <text class="label">详细地址</text>
-      <input placeholder="请输入详细地址" bindinput="onAddressInput" value="{{address}}" />
-    </view>
-
-    <view class="form-item">
-    <text class="label">选择位置（推荐）</text>
-    <button class="location-btn" bindtap="chooseLocation">
-      📍 {{locationName || '点击选择位置'}}
-    </button>
-    </view>
-
-    <view class="form-item">
-      <text class="label">联系电话（可选）</text>
-      <input type="number" placeholder="方便平台联系验证" bindinput="onPhoneInput" value="{{phone}}" maxlength="11" />
-    </view>
-
-    <view class="form-item">
-      <text class="label">备注信息</text>
-      <textarea placeholder="例如：门口有绿色箱子 / 24小时可投" bindinput="onRemarkInput" value="{{remark}}" />
-    </view>
+  <!-- 目标点位（纠错/反馈时显示） -->
+  <view class="target" wx:if="{{fromPoint && mode !== 'new'}}">
+    <text class="target-label">当前点位</text>
+    <text class="target-name">{{targetName || name}}</text>
   </view>
 
-  <button class="submit-btn" bindtap="submitPoint" disabled="{{!canSubmit}}">
-    提交审核
-  </button>
+  <!-- 新增点位 -->
+  <block wx:if="{{mode === 'new'}}">
+    <view class="card">
+      <view class="field">
+        <text class="label">点位名称</text>
+        <input class="input" placeholder="例如：幸福小区东门回收站" value="{{name}}" data-field="name" bindinput="onInput" maxlength="30" />
+      </view>
+      <view class="field">
+        <text class="label">所在小区</text>
+        <input class="input" placeholder="例如：幸福小区（可不填）" value="{{communityName}}" data-field="communityName" bindinput="onInput" maxlength="20" />
+      </view>
+      <view class="field">
+        <text class="label">详细地址</text>
+        <input class="input" placeholder="街道、门牌号" value="{{address}}" data-field="address" bindinput="onInput" maxlength="100" />
+      </view>
+      <view class="locate" bindtap="chooseLocation">
+        📍 {{latitude ? '已选位置，点此重新选择' : '在地图上标出位置（必选）'}}
+      </view>
+      <view class="field">
+        <text class="label">开放时间</text>
+        <input class="input" placeholder="例如：每日 8:00-22:00" value="{{openTimeText}}" data-field="openTimeText" bindinput="onInput" maxlength="40" />
+      </view>
+      <view class="field">
+        <text class="label">联系电话</text>
+        <input class="input" type="number" placeholder="可不填" value="{{phone}}" data-field="phone" bindinput="onInput" maxlength="20" />
+      </view>
+    </view>
+  </block>
 
-  <view class="tip">
-    提交后平台将尽快审核，审核通过后将显示在地图中
+  <!-- 信息纠错 -->
+  <block wx:elif="{{mode === 'correction'}}">
+    <view class="card">
+      <view class="field">
+        <text class="label">点位名称</text>
+        <input class="input" value="{{name}}" data-field="name" bindinput="onInput" maxlength="30" />
+      </view>
+      <view class="field">
+        <text class="label">所在小区</text>
+        <input class="input" value="{{communityName}}" data-field="communityName" bindinput="onInput" maxlength="20" />
+      </view>
+      <view class="field">
+        <text class="label">详细地址</text>
+        <input class="input" value="{{address}}" data-field="address" bindinput="onInput" maxlength="100" />
+      </view>
+      <view class="field">
+        <text class="label">开放时间</text>
+        <input class="input" value="{{openTimeText}}" data-field="openTimeText" bindinput="onInput" maxlength="40" />
+      </view>
+      <view class="field">
+        <text class="label">联系电话</text>
+        <input class="input" type="number" value="{{phone}}" data-field="phone" bindinput="onInput" maxlength="20" />
+      </view>
+    </view>
+  </block>
+
+  <!-- 状态反馈 -->
+  <block wx:else>
+    <view class="card">
+      <view class="card-title">这个点位现在是什么状态？</view>
+      <view class="status-list">
+        <view
+          wx:for="{{pointStatusOptions}}"
+          wx:key="value"
+          class="status {{reportStatus === item.value ? 'active' : ''}}"
+          data-value="{{item.value}}"
+          bindtap="selectStatus">
+          <text class="dot" style="background: {{item.color}};"></text>
+          <text>{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 补充说明 -->
+  <view class="card">
+    <view class="card-title">{{mode === 'status_report' ? '补充说明（可选）' : '补充说明'}}</view>
+    <textarea
+      class="textarea"
+      placeholder="{{mode === 'status_report' ? '例如：箱子已经满了三天没人来收' : '还有什么需要说明的？'}}"
+      value="{{description}}"
+      data-field="description"
+      bindinput="onInput"
+      maxlength="200" />
   </view>
+
+  <!-- 照片 -->
+  <view class="card">
+    <view class="card-title">现场照片（最多 {{maxPhotos}} 张）</view>
+    <view class="photo-grid">
+      <view wx:for="{{photos}}" wx:key="*this" class="photo-item">
+        <image class="photo" src="{{item}}" mode="aspectFill" data-index="{{index}}" bindtap="previewPhoto" />
+        <view class="photo-del" data-index="{{index}}" catchtap="removePhoto">×</view>
+      </view>
+      <view wx:if="{{photos.length < maxPhotos}}" class="photo-add" bindtap="choosePhotos">＋</view>
+    </view>
+    <view class="hint" wx:if="{{mode === 'new'}}">新增点位必须上传至少 1 张现场照片，便于审核</view>
+  </view>
+
+  <view class="submit {{canSubmit && !submitting ? '' : 'disabled'}}" bindtap="submit">
+    {{submitting ? '提交中…' : '提交审核'}}
+  </view>
+
+  <view class="foot">提交后由平台审核，结果可在「我的 - 我上传的点位」查看</view>
+
 </view>

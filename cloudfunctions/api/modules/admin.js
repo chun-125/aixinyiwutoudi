@@ -501,6 +501,102 @@ async function stats(ctx) {
   }
 }
 
+/**
+ * 内容管理：被举报过 或 处于待复核状态的帖子
+ */
+async function listReportedPosts(ctx, payload = {}) {
+  await requireRole(ctx, OPERATOR)
+  const limit = Math.min(Number(payload.pageSize) || 20, 20)
+  const db = ctx.db
+
+  let reported = []
+  let pending = []
+  try {
+    const res = await db
+      .collection('community_posts')
+      .where({ reportCount: db.command.gt(0) })
+      .orderBy('reportCount', 'desc')
+      .limit(limit)
+      .get()
+    reported = res.data || []
+  } catch (e) {
+    reported = []
+  }
+  try {
+    const res = await db
+      .collection('community_posts')
+      .where({ status: 'pending' })
+      .limit(limit)
+      .get()
+    pending = res.data || []
+  } catch (e) {
+    pending = []
+  }
+
+  const seen = {}
+  const merged = []
+  for (const p of reported.concat(pending)) {
+    if (seen[p._id]) continue
+    seen[p._id] = true
+    merged.push({
+      _id: p._id,
+      content: p.content || '',
+      images: p.images || [],
+      topic: p.topic || '',
+      status: p.status || 'visible',
+      reportCount: p.reportCount || 0,
+      likeCount: p.likeCount || 0,
+      commentCount: p.commentCount || 0,
+      author: p.authorSnapshot || { nickName: '匿名用户' },
+      hiddenReason: p.hiddenReason || '',
+      createdAt: p.createdAt,
+    })
+  }
+
+  return { list: merged }
+}
+
+async function hidePost(ctx, payload = {}) {
+  await requireRole(ctx, OPERATOR)
+  if (!payload.postId) throw badRequest('缺少帖子 ID')
+  const reason = String(payload.reason || '').trim()
+  if (!reason) throw badRequest('请填写下架原因')
+
+  await ctx.db
+    .collection('community_posts')
+    .doc(payload.postId)
+    .update({
+      data: {
+        status: 'hidden',
+        hiddenReason: reason.slice(0, 100),
+        hiddenBy: ctx.openid,
+        hiddenAt: ctx.db.serverDate(),
+        updatedAt: ctx.db.serverDate(),
+      },
+    })
+
+  return { ok: true }
+}
+
+async function restorePost(ctx, payload = {}) {
+  await requireRole(ctx, OPERATOR)
+  if (!payload.postId) throw badRequest('缺少帖子 ID')
+
+  await ctx.db
+    .collection('community_posts')
+    .doc(payload.postId)
+    .update({
+      data: {
+        status: 'visible',
+        reportCount: 0,
+        hiddenReason: '',
+        updatedAt: ctx.db.serverDate(),
+      },
+    })
+
+  return { ok: true }
+}
+
 async function listUsers(ctx, payload = {}) {
   await requireRole(ctx, OPERATOR)
   const pageSize = Math.min(Number(payload.pageSize) || 10, 20)
@@ -559,4 +655,7 @@ module.exports = {
   stats,
   listUsers,
   setRole,
+  listReportedPosts,
+  hidePost,
+  restorePost,
 }
