@@ -11,8 +11,7 @@
     "pages/community/discover/discover",
     "pages/me/allRecords/allRecords",
     "pages/admin/index/index",
-    "pages/community/forum/forum",
-    "pages/community/forum/post/post"
+    "pages/community/postDetail/postDetail"
   ],
   "window": {
     "backgroundTextStyle": "light",

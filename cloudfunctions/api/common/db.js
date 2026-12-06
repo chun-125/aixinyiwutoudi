@@ -352,6 +352,46 @@ async function normalizePoints(ctx) {
   return result
 }
 
+// 修复历史帖子：补 authorId / authorSnapshot / status / 计数等字段
+async function normalizePosts(ctx) {
+  const result = { scanned: 0, patched: 0 }
+  let res
+  try {
+    res = await ctx.db.collection('community_posts').limit(100).get()
+  } catch (e) {
+    return result
+  }
+
+  const list = res.data || []
+  result.scanned = list.length
+
+  for (const p of list) {
+    const patch = {}
+    if (!p.authorId && p._openid) patch.authorId = p._openid
+    if (!p.authorSnapshot) {
+      patch.authorSnapshot = { nickName: p.nickName || '匿名用户', avatarUrl: p.avatarUrl || '' }
+    }
+    if (!p.status) patch.status = 'visible'
+    if (p.deleted === undefined) patch.deleted = false
+    if (p.likeCount === undefined) patch.likeCount = 0
+    if (p.commentCount === undefined) patch.commentCount = 0
+    if (p.reportCount === undefined) patch.reportCount = 0
+    if (!p.images) patch.images = []
+    if (!p.createdAt) patch.createdAt = p.createTime || new Date()
+
+    if (Object.keys(patch).length) {
+      try {
+        await ctx.db.collection('community_posts').doc(p._id).update({ data: patch })
+        result.patched++
+      } catch (e) {
+        // 单条失败不影响整体
+      }
+    }
+  }
+
+  return result
+}
+
 /**
  * 幂等初始化：建集合 → 种子配置 → 种子点位 → 标记已初始化
  * 重复调用安全；force=true 时重新补种子（仍不覆盖已有 key/点位）
@@ -365,8 +405,9 @@ async function ensureInit(ctx, { force = false } = {}) {
     await upgradeConfigs(ctx)
     const normalized = await normalizeUsers(ctx)
     const points = await normalizePoints(ctx)
+    const posts = await normalizePosts(ctx)
     const admins = await ensureAdmins(ctx)
-    return { created: [], initialized: false, normalized, points, admins }
+    return { created: [], initialized: false, normalized, points, posts, admins }
   }
 
   const created = await ensureCollections(ctx)
@@ -375,9 +416,10 @@ async function ensureInit(ctx, { force = false } = {}) {
   await setConfig(ctx, 'db.initialized', { at: Date.now() }, 'system', '数据库初始化标记')
   const normalized = await normalizeUsers(ctx)
   const points = await normalizePoints(ctx)
+  const posts = await normalizePosts(ctx)
   const admins = await ensureAdmins(ctx)
 
-  return { created, initialized: true, seededPoints, normalized, points, admins }
+  return { created, initialized: true, seededPoints, normalized, points, posts, admins }
 }
 
 module.exports = {
@@ -390,6 +432,7 @@ module.exports = {
   appendAdminOpenid,
   normalizeUsers,
   normalizePoints,
+  normalizePosts,
   upgradeConfigs,
   nextPointCode,
   randomCode,

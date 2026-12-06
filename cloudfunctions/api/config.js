@@ -17,6 +17,9 @@ const COLLECTIONS = [
   'points_log',
   'point_reviews',
   'community_posts',
+  'post_comments',
+  'post_likes',
+  'post_reports',
   'system_configs',
 ]
 

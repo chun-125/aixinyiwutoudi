@@ -1,0 +1,207 @@
+.page {
+  min-height: 100vh;
+  padding-bottom: 140rpx;
+  background: #f5f6f7;
+  box-sizing: border-box;
+}
+
+.state {
+  padding: 180rpx 60rpx;
+  text-align: center;
+}
+.state-title { font-size: 32rpx; color: #333333; }
+.state-desc { margin-top: 12rpx; font-size: 26rpx; color: #999999; line-height: 1.6; }
+.state-btn {
+  margin: 40rpx auto 0;
+  width: 240rpx;
+  height: 72rpx;
+  line-height: 72rpx;
+  border-radius: 36rpx;
+  background: #07c160;
+  color: #ffffff;
+  font-size: 28rpx;
+}
+.state-btn.ghost {
+  margin-top: 20rpx;
+  background: #ffffff;
+  color: #666666;
+  border: 1rpx solid #e5e5e5;
+}
+
+/* 帖子 */
+.post {
+  padding: 30rpx;
+  background: #ffffff;
+}
+.post-head {
+  display: flex;
+  align-items: center;
+}
+.avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  background: #f2f3f5;
+  flex-shrink: 0;
+}
+.avatar-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36rpx;
+}
+.author {
+  flex: 1;
+  margin-left: 18rpx;
+  min-width: 0;
+}
+.nick {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #222222;
+}
+.time {
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: #aaaaaa;
+}
+.report {
+  font-size: 24rpx;
+  color: #999999;
+}
+
+.content {
+  margin-top: 24rpx;
+  font-size: 30rpx;
+  color: #222222;
+  line-height: 1.8;
+  word-break: break-all;
+}
+
+.images {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 20rpx;
+}
+.img {
+  width: 210rpx;
+  height: 210rpx;
+  margin: 0 12rpx 12rpx 0;
+  border-radius: 10rpx;
+}
+
+.post-foot {
+  display: flex;
+  align-items: center;
+  margin-top: 24rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid #f5f5f5;
+}
+.act {
+  display: flex;
+  align-items: center;
+  margin-right: 40rpx;
+  font-size: 26rpx;
+  color: #888888;
+}
+.act.liked {
+  color: #ff3b30;
+}
+.act-icon {
+  margin-right: 8rpx;
+}
+
+/* 评论 */
+.comments {
+  margin-top: 20rpx;
+  padding: 30rpx;
+  background: #ffffff;
+}
+.comments-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333333;
+  margin-bottom: 20rpx;
+}
+.empty {
+  padding: 40rpx 0;
+  text-align: center;
+  font-size: 24rpx;
+  color: #bbbbbb;
+}
+.comment {
+  display: flex;
+  padding: 20rpx 0;
+  border-top: 1rpx solid #f7f7f7;
+}
+.c-avatar {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  background: #f2f3f5;
+  flex-shrink: 0;
+}
+.c-body {
+  flex: 1;
+  margin-left: 16rpx;
+  min-width: 0;
+}
+.c-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.c-nick {
+  font-size: 26rpx;
+  color: #07c160;
+}
+.c-time {
+  font-size: 22rpx;
+  color: #bbbbbb;
+}
+.c-content {
+  margin-top: 6rpx;
+  font-size: 27rpx;
+  color: #333333;
+  line-height: 1.6;
+  word-break: break-all;
+}
+
+.bottom-space {
+  height: 20rpx;
+}
+
+/* 输入栏 */
+.input-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  padding: 16rpx 20rpx;
+  padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
+  background: #ffffff;
+  box-shadow: 0 -2rpx 12rpx rgba(0, 0, 0, 0.06);
+}
+.input {
+  flex: 1;
+  height: 76rpx;
+  padding: 0 24rpx;
+  border-radius: 38rpx;
+  background: #f5f6f7;
+  font-size: 27rpx;
+}
+.send {
+  margin-left: 16rpx;
+  padding: 0 32rpx;
+  height: 76rpx;
+  line-height: 76rpx;
+  border-radius: 38rpx;
+  background: #07c160;
+  color: #ffffff;
+  font-size: 27rpx;
+}
+.send.disabled {
+  background: #cccccc;
+}

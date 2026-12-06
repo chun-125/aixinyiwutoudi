@@ -1,65 +1,133 @@
-<view class="container">
+<view class="page">
 
-<!-- 固定高度 + 铺满宽度的顶部导航栏 -->
-<view class="fixed-tabs">
-  <view class="tab {{currentTab === 0 ? 'active' : ''}}" bindtap="switchTab" data-index="0">社区投递</view>
-  <view class="tab {{currentTab === 1 ? 'active' : ''}}" bindtap="switchTab" data-index="1">社区交流</view>
-</view>
+  <!-- 顶部 Tab -->
+  <view class="tabs" wx:if="{{currentTab !== 2}}">
+    <view class="tab {{currentTab === 0 ? 'active' : ''}}" data-index="0" bindtap="switchTab">社区投递</view>
+    <view class="tab {{currentTab === 1 ? 'active' : ''}}" data-index="1" bindtap="switchTab">社区交流</view>
+  </view>
 
-<!-- Tab 内容区域 -->
-<view class="tab-content">
-
-  <!-- Tab 0: 社区投递（地图 + 上传按钮） -->
+  <!-- ===== 社区投递 ===== -->
   <block wx:if="{{currentTab === 0}}">
-    <view class="map-section">
-    <view class="map-card" bindtap="goCommunity">
-      <text class="icon">📍</text>
-      <text class="title">进入地图投递</text>
-      <text class="desc">查找附近投递点，扫码投递衣物</text>
-    </view>
-    </view>
-
-    <!-- 上传新投递点按钮 - 位于下方约80%处 -->
-    <view class="float-upload" wx:if="{{currentTab === 0}}">
-      <button class="upload-btn" bindtap="goToDiscover">
-        📍 我要上传新投递点
-      </button>
+    <view class="hero-card" bindtap="goCommunity">
+      <view class="hero-icon">📍</view>
+      <view class="hero-title">进入地图投递</view>
+      <view class="hero-desc">查找附近投递点，扫码或手输投递码完成登记</view>
+      <view class="hero-btn">去找投递点</view>
     </view>
 
-    <view class="tip">
-      您发现的投递点经平台审核通过后，将显示在地图中
+    <view class="upload-card" bindtap="goCommunity">
+      <view class="upload-title">＋ 我要上传新投递点</view>
+      <view class="upload-desc">你身边的旧衣回收箱，审核通过后会出现在地图上</view>
+    </view>
+
+    <view class="tips">
+      · 投递前请确认点位状态为「可投递」
+      · 投递时需上传衣物照片，积分在核验回收后发放
     </view>
   </block>
 
-  <!-- Tab 1: 社区交流 -->
-  <block wx:if="{{currentTab === 1}}">
-    <view class="forum-section">
-      <button class="post-btn" bindtap="goToPost">✍️ 发布新帖子</button>
+  <!-- ===== 社区交流 ===== -->
+  <block wx:elif="{{currentTab === 1}}">
+    <view class="topic-bar">
+      <view class="topic {{!topic ? 'active' : ''}}" data-topic="" bindtap="filterTopic">全部</view>
+      <view
+        wx:for="{{topics}}"
+        wx:key="*this"
+        class="topic {{topic === item ? 'active' : ''}}"
+        data-topic="{{item}}"
+        bindtap="filterTopic">{{item}}</view>
+    </view>
 
-      <scroll-view scroll-y class="post-list">
-        <block wx:for="{{forumPosts}}" wx:key="_id">
-          <view class="post-card">
-            <view class="post-header">
-              <image src="{{item.avatarUrl || 'https://picsum.photos/id/64/200/200'}}" class="avatar"/>
-              <view class="user-info">
-                <text class="nickname">{{item.nickName || '匿名用户'}}</text>
-                <text class="time">{{item.createTime}}</text>
-              </view>
-            </view>
-            <view class="content">{{item.content}}</view>
-            <view class="actions">
-              <text>❤️ {{item.likeCount || 0}}</text>
-              <text>💬 {{item.commentCount || 0}}</text>
-            </view>
-          </view>
-        </block>
+    <view wx:if="{{posts.length === 0 && !loading}}" class="empty">
+      <view class="empty-title">这里还没有帖子</view>
+      <view class="empty-desc">聊聊你的旧衣故事，或者分享一个投递点</view>
+      <view class="empty-btn" bindtap="goPublish">发布第一条</view>
+    </view>
 
-        <view wx:if="{{forumPosts.length === 0}}" class="empty">
-          还没有帖子，快来发布第一条吧～
+    <view wx:for="{{posts}}" wx:key="_id" class="post" data-id="{{item._id}}" bindtap="goDetail">
+      <view class="post-head">
+        <image wx:if="{{item.author.avatarUrl}}" class="avatar" src="{{item.author.avatarUrl}}" mode="aspectFill" />
+        <view wx:else class="avatar avatar-empty">👤</view>
+
+        <view class="author">
+          <view class="nick">{{item.author.nickName || '匿名用户'}}</view>
+          <view class="time">{{item.timeText}}</view>
         </view>
-      </scroll-view>
+        <view wx:if="{{item.topic}}" class="tag">{{item.topic}}</view>
+      </view>
+
+      <view class="content">{{item.content}}</view>
+
+      <view
+        wx:if="{{item.firstImage}}"
+        class="img-wrap"
+        catchtap="previewImage"
+        data-url="{{item.firstImage}}"
+        data-urls="{{item.images}}">
+        <image class="post-img" src="{{item.firstImage}}" mode="aspectFill" />
+        <view wx:if="{{item.moreCount}}" class="more">+{{item.moreCount}}</view>
+      </view>
+
+      <view class="post-foot">
+        <view class="act {{item.liked ? 'liked' : ''}}" catchtap="toggleLike" data-id="{{item._id}}" data-index="{{index}}">
+          <text class="act-icon">{{item.liked ? '❤️' : '🤍'}}</text>
+          <text>{{item.likeCount || 0}}</text>
+        </view>
+        <view class="act">💬 {{item.commentCount || 0}}</view>
+      </view>
     </view>
+
+    <view wx:if="{{hasMore && posts.length}}" class="load-more" bindtap="loadPosts">加载更多</view>
+    <view wx:if="{{!hasMore && posts.length}}" class="no-more">没有更多了</view>
+
+    <view class="fab" bindtap="goPublish">＋</view>
   </block>
 
-</view>
+  <!-- ===== 发布 ===== -->
+  <block wx:else>
+    <view class="publish-head">
+      <text class="back" bindtap="backToFeed">取消</text>
+      <text class="publish-title">发布帖子</text>
+      <text class="publish-action {{canPublish ? '' : 'disabled'}}" bindtap="publish">
+        {{publishing ? '发布中…' : '发布'}}
+      </text>
+    </view>
+
+    <view class="card">
+      <textarea
+        class="content-input"
+        placeholder="说说你的旧衣故事、投递经验，或者求助…"
+        value="{{content}}"
+        bindinput="onContentInput"
+        maxlength="1000"
+        auto-height />
+      <view class="counter">{{content.length}}/1000</view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">添加图片（最多 {{maxImages}} 张）</view>
+      <view class="photo-grid">
+        <view wx:for="{{images}}" wx:key="*this" class="photo-item">
+          <image class="photo" src="{{item}}" mode="aspectFill" data-index="{{index}}" bindtap="previewLocal" />
+          <view class="photo-del" data-index="{{index}}" catchtap="removeImage">×</view>
+        </view>
+        <view wx:if="{{images.length < maxImages}}" class="photo-add" bindtap="chooseImages">＋</view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">话题</view>
+      <view class="topic-list">
+        <view
+          wx:for="{{topics}}"
+          wx:key="*this"
+          class="topic {{topic === item ? 'active' : ''}}"
+          data-topic="{{item}}"
+          bindtap="selectTopic">{{item}}</view>
+      </view>
+    </view>
+
+    <view class="publish-tip">发布内容需通过安全检测，请勿发布违规信息</view>
+  </block>
+
 </view>
