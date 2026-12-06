@@ -276,9 +276,14 @@ Page({
 
     this.setData({ submitting: true })
     try {
-      wx.showLoading({ title: '上传照片…', mask: true })
-      const fileIDs = await uploadImages(this.data.photos, 'deliver')
-      wx.hideLoading()
+      let fileIDs = []
+      if (this.data.photos.length) {
+        wx.showLoading({ title: '上传照片…', mask: true })
+        this._uploading = true
+        fileIDs = await uploadImages(this.data.photos, 'deliver')
+        wx.hideLoading()
+        this._uploading = false
+      }
 
       if (!fileIDs.length) {
         wx.showToast({ title: '照片上传失败，请重试', icon: 'none' })
@@ -307,7 +312,10 @@ Page({
           `&totalItems=${this.data.totalItems}`,
       })
     } catch (e) {
-      wx.hideLoading()
+      if (this._uploading) {
+        wx.hideLoading()
+        this._uploading = false
+      }
       this.setData({ submitting: false })
       // 超时但服务端可能已建单：引导到"我的投递"确认
       if (e && e.code === 50401) {

@@ -196,8 +196,10 @@ Page({
       let fileIDs = []
       if (d.photos.length) {
         wx.showLoading({ title: '上传照片…', mask: true })
+        this._uploading = true
         fileIDs = await uploadImages(d.photos, 'apply')
         wx.hideLoading()
+        this._uploading = false
       }
 
       await api.call(
@@ -217,7 +219,10 @@ Page({
       wx.showToast({ title: '已提交，等待审核', icon: 'success', duration: 1500 })
       setTimeout(() => wx.navigateBack(), 1200)
     } catch (e) {
-      wx.hideLoading()
+      if (this._uploading) {
+        wx.hideLoading()
+        this._uploading = false
+      }
       this.setData({ submitting: false })
     }
   },

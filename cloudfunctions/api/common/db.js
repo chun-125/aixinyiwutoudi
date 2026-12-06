@@ -397,9 +397,12 @@ async function normalizePosts(ctx) {
  * 重复调用安全；force=true 时重新补种子（仍不覆盖已有 key/点位）
  */
 async function ensureInit(ctx, { force = false } = {}) {
-  // 先判断是否已初始化：已初始化时只做数据修复与管理员补齐，避免每次冷启动都尝试建集合
+  // 先判断是否已初始化：已初始化时只做数据修复与管理员补齐
   const initialized = await isInitialized(ctx)
   if (initialized && !force) {
+    // 已初始化也要补建集合：后续新增的集合（评论/点赞/举报）需要在此创建
+    // createCollection 对已存在的集合会抛错，内部已忽略
+    const created = await ensureCollections(ctx)
     // 补齐后来新增的配置键（只补缺失的，不覆盖已有值）
     await seedConfigs(ctx)
     await upgradeConfigs(ctx)
@@ -407,7 +410,7 @@ async function ensureInit(ctx, { force = false } = {}) {
     const points = await normalizePoints(ctx)
     const posts = await normalizePosts(ctx)
     const admins = await ensureAdmins(ctx)
-    return { created: [], initialized: false, normalized, points, posts, admins }
+    return { created, initialized: false, normalized, points, posts, admins }
   }
 
   const created = await ensureCollections(ctx)
