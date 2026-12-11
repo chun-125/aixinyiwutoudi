@@ -1,8 +1,9 @@
 // 业务配置：集合清单、种子数据、引导管理员
-// 注意：openid 不是密钥，无法用于登录，仅作身份标识
 
-// 首次部署时自动授予管理员的 openid（你自己的账号）
-const ADMIN_OPENIDS = ['oMDV41OUgitGUDuFTEEVyc0AnDY']
+// 引导管理员名单（兜底用）
+// 实际名单请维护在数据库 system_configs['admin.openids']，代码里不写死 openid
+// 首次启动且系统没有管理员时，会由 bootstrap.firstUserAdmin 自动提升首个用户
+const ADMIN_OPENIDS = []
 
 // 云环境 ID（仅用于日志提示，实际由 DYNAMIC_CURRENT_ENV 决定）
 const ENV_ID = 'cloud1-0gjs36z49a1ec9c4'
